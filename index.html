@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PaisaTrail</title>
-<meta name="claude:search" content="PaisaTrail is a dark-themed money tracker with a balance line graph and a daily spending graph on its home screen. People record income, expenses and transfers, manage accounts, categories, subcategories and budgets, and view a calendar and statistics.">
+<title>STASH by SID</title>
+<meta name="description" content="Track income, expenses and account balances with STASH by SID.">
+<meta property="og:title" content="STASH by SID">
+<meta property="og:site_name" content="STASH by SID">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sid-pv.github.io/STASH/">
+<meta property="og:description" content="Track income, expenses and account balances in one place.">
+<meta name="twitter:title" content="STASH by SID">
 <style>
 :root{--bg:#000;--card:#0d0d0d;--line:#242424;--tx:#fafafa;--mut:#8c8c8c;--ac:#fff;--ex:#a8a8a8;--in:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;color-scheme:dark}
@@ -197,7 +203,7 @@ function render(){
  $('#add').hidden=tab==='Home';
  if(!ready){$('#view').innerHTML=`<p class="mut">${esc(msg||'Loading…')}</p>`;return}
  const open=[...document.querySelectorAll('details')].map(d=>d.open);
- $('#view').innerHTML=(msg?`<div class="card ex">${esc(msg)}</div>`:'')+(!S.accounts.length?`<div class="card"><h3>Welcome to PaisaTrail</h3><p>Load the transactions from your backup to begin.</p><button class="pri" data-seed="1">Load my data</button></div><div class="card"><p class="mut">Or choose a data file:</p><input type="file" id="file" accept=".json"></div>`:views[tab]());
+ $('#view').innerHTML=(msg?`<div class="card ex">${esc(msg)}</div>`:'')+(!S.accounts.length?`<div class="card"><h3>Welcome to STASH</h3><p>Load the transactions from your backup to begin.</p><button class="pri" data-seed="1">Load my data</button></div><div class="card"><p class="mut">Or choose a data file:</p><input type="file" id="file" accept=".json"></div>`:views[tab]());
  document.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
 }
 
@@ -257,7 +263,7 @@ let dl=null;window.claude?.use('downloads').then(d=>dl=d);
 async function exportData(type){
  const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
  const data=type==='json'?JSON.stringify(S):'﻿'+['Date,Time,Type,Amount,Account,To,Category,Note,Description',...S.tx.map(t=>[t.d,t.t,t.k,t.a,acc(t.ac)?.n,acc(t.to)?.n,t.c?catName(t.c):'',t.note,t.memo].map(q).join(','))].join('\n');
- try{if(!dl)throw 0;await dl.save({filename:'paisatrail-'+today()+'.'+type,data})}catch(e){msg='The file was not saved.';render()}
+ try{if(!dl)throw 0;await dl.save({filename:'stash-'+today()+'.'+type,data})}catch(e){msg='The file was not saved.';render()}
 }
 
 document.addEventListener('click',async e=>{
@@ -278,7 +284,7 @@ document.addEventListener('click',async e=>{
  render();
 });
 document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;$('#hist').innerHTML=hist()}});
-document.addEventListener('change',async e=>{if(e.target.id==='file'&&e.target.files[0]){try{load(JSON.parse(await e.target.files[0].text()))}catch(x){msg='That is not a PaisaTrail data file.';render()}}});
+document.addEventListener('change',async e=>{if(e.target.id==='file'&&e.target.files[0]){try{load(JSON.parse(await e.target.files[0].text()))}catch(x){msg='That is not a STASH data file.';render()}}});
 /* swipe the top graph to change its range */
 let sx=null,sy=0;
 document.addEventListener('touchstart',e=>{sx=e.target.closest('#trend')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});

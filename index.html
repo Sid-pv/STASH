@@ -2,6 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html{background:#000}
+html:not(:has(body)){background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20aria-hidden%3D%22true%22%3E%0A%3ClinearGradient%20id%3D%22silver%22%20x2%3D%22.7%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fafafa%22%2F%3E%3Cstop%20offset%3D%22.68%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23aaa%22%2F%3E%3C%2FlinearGradient%3E%0A%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2298%22%20height%3D%2298%22%20rx%3D%2223%22%20fill%3D%22url(%23silver)%22%20stroke%3D%22white%22%2F%3E%0A%3Cpath%20d%3D%22M21%2074L33%2054Q41%2042%2053%2052Q64%2060%2070%2047L78%2026%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E") center calc(50% - 26.5px) / clamp(62px,min(16vw,9vh),90px) auto no-repeat,radial-gradient(ellipse 51% 44% at 50% 45%,#38383b,transparent),#000;min-height:100vh}
+</style>
 <title>STASH by SID</title>
 <link rel="canonical" href="https://sid-pv.github.io/STASH/">
 <meta property="og:image" content="https://sid-pv.github.io/STASH/icon-512.png">
@@ -22,7 +26,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1170x2532.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1179x2556.png">
@@ -240,7 +244,7 @@ Calendar(){
 Stats(){
  const a=S.tx.filter(t=>t.k===skind&&t.d.startsWith(period==='m'?month:month.slice(0,4))),total=sum(a,skind),g={};
  for(const t of a){const m=main(t.c),x=(g[m]??={v:0,s:{}});x.v+=t.a;x.s[t.c]=(x.s[t.c]||0)+t.a}
- const rows=Object.entries(g).sort((x,y)=>y[1].v-x[1].v).map(([id,x])=>`<details class="card"><summary><b>${esc(catName(id))}</b> · ${rs(x.v)} <span class="mut">${Math.round(x.v/total*100)}%</span></summary><progress max="${total}" value="${x.v}"></progress>${Object.entries(x.s).map(([s,v])=>`<div class="item"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></div>`).join('')}</details>`).join('');
+ const rows=Object.entries(g).sort((x,y)=>y[1].v-x[1].v).map(([id,x])=>`<details class="card"><summary><b>${esc(catName(id))}</b> · ${rs(x.v)} <span class="mut">${Math.round(x.v/total*100)}%</span></summary><progress max="${total}" value="${x.v}"></progress>${Object.entries(x.s).map(([s,v])=>`<button type="button" class="item" data-history-key="${esc(s)}"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></button>`).join('')}</details>`).join('');
  return `${chips('period',period,[['m','Month'],['y','Year']])}<div style="height:8px"></div>${chips('kind',skind,[['ex','Expense'],['in','Income']])}<div style="height:8px"></div>${monthBar()}<div class="card big">${rs(total)}</div>${rows||'<div class="card mut">Nothing to show.</div>'}`},
 More(){
  const groups=[...new Set(S.accounts.map(a=>a.g))];

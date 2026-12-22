@@ -1,255 +1,118 @@
 # STASH by SID
 
-**Where did my money go this month?**
+**Where did my money go?** Track spending in rupees, split bills and see what you have left across accounts.
 
-Record income and expenses in rupees, move money between accounts and see how much is left in each budget. STASH runs in your browser without a sign-up.
+[Open STASH](https://sid-pv.github.io/STASH/) · [Illustrated guide (PDF)](STASH.pdf) · [Data and insights](#data-and-insights) · [Split a bill](#split-a-bill) · [Installation and backup](#installation-and-backup)
 
-[**Open STASH**](https://sid-pv.github.io/STASH/) · [Illustrated guide (PDF)](STASH.pdf) · [Installation and backup](#installation-and-backup)
+**Home** shows cash movement. **Statistics** shows spending over time. **Data** explains category shares. **Accounts** tracks balances and repayments. **Profile** holds settings, reports and backups.
 
-## Find your screen
+The screenshots use fictional records. Tap any image to see it full size.
 
-[01 Home](#01-home) · [02 Income and expenses](#02-income-and-expenses) · [03 Quick categories](#03-quick-categories) · [04 Transaction history](#04-transaction-history)
+## Home
 
-[05 Statistics](#05-statistics) · [06 Calendar](#06-calendar) · [07 Category breakdowns](#07-category-breakdowns) · [08 Budgets](#08-budgets)
+Check your available balance, switch between daily, weekly, monthly and yearly trends, and tap a point for the transaction. Swipe to change the period. To receive is separate from cash on hand.
 
-[09 Accounts](#09-accounts) · [10 Account history](#10-account-history) · [11 Transfers](#11-transfers)
+Search notes, descriptions and amounts. Open an entry to correct it. Confirm Delete twice, then use Undo within 12 seconds if needed.
 
-[12 Profile](#12-profile) · [13 Account setup](#13-account-setup) · [14 Backup and restore](#14-backup-and-restore)
+[<img src="stash-01.png" width="320" alt="Home example">](stash-01.png) [<img src="stash-04.png" width="320" alt="Home details">](stash-04.png)
 
-All screenshots show fictional records. Start with **Profile → Edit Accounts** to set opening balances, then add your first transaction on **Home**.
+## Record a payment
 
-## 01 Home
+Choose Expense or Income, enter the amount, select an account and category, then add a note and description. Type part of a previous note to reuse it.
 
-<table><tr><td width="36%" valign="top"><img src="stash-01.png" width="300" alt="STASH Home with sample data"></td><td valign="top">
+Tap a category to expand its subcategories. Choose a child or No subcategory. Use the pencil or + to manage your own categories.
 
-### How much do I have today?
+[<img src="stash-02.png" width="320" alt="Record a payment example">](stash-02.png) [<img src="stash-03.png" width="320" alt="Record a payment details">](stash-03.png)
 
-**Home**
+## Find a transaction
 
-Total balance adds up the accounts you include. The three figures below the chart cover the selected month. Income of ₹43,200 minus expenses of ₹14,010 leaves ₹29,190 net.
+Combine date, amount, account, type and category filters. Apply narrows the list. Reset clears both the filters and search.
 
-The two numbers happen to match here because the sample starts at zero. A previous balance or an excluded account can make them different.
+In Statistics, select a day on the calendar to see its entries. The monthly totals separate personal spending from income.
 
-Choose All, Expense or Income. Tap the period label to cycle through Day, Week and Month. Use the arrows to move through time. In All, expenses appear below zero. Tap the line to inspect a transaction. Swipe left or right on the chart to switch periods.
+[<img src="stash-16.png" width="320" alt="Find a transaction example">](stash-16.png) [<img src="stash-06.png" width="320" alt="Find a transaction details">](stash-06.png)
 
-</td></tr></table>
+## Statistics and schedules
 
-## 02 Income and expenses
+Compare daily spending with income. The chart shows the selected month and the average per active day.
 
-<table><tr><td width="36%" valign="top"><img src="stash-02.png" width="300" alt="STASH Income and expenses with sample data"></td><td valign="top">
+Below the calendar, open Recurring transactions. Select an existing rule to change the next occurrence or stop future entries.
 
-### Record a purchase in seconds
+[<img src="stash-05.png" width="320" alt="Statistics and schedules example">](stash-05.png) [<img src="stash-08.png" width="320" alt="Statistics and schedules details">](stash-08.png)
 
-**Home / Add Expense or Add Income**
+## Recurring transactions
 
-Choose Add Expense for a purchase or Add Income for money received. Amount gets focus first. Enter a positive amount in rupees and use the type selector to correct the direction.
+Choose income or expense, amount, account, category and next date. Set a weekly, monthly or yearly frequency and an optional end date. STASH records due entries when opened. It does not initiate bank payments.
 
-For a ₹320 market trip, choose Food, then Groceries, then Cash. Check the date and time, which start at the current local time. Change them for an earlier purchase.
+Open Data and choose Expense. The ring shows your total and category percentages for the selected month or year. Each badge matches a segment.
 
-Add a short note such as Vegetables. Open More details for a longer description. Tap Save to record it or Cancel to leave the ledger unchanged.
+[<img src="stash-17.png" width="320" alt="Recurring transactions example">](stash-17.png) [<img src="stash-07.png" width="320" alt="Recurring transactions details">](stash-07.png)
 
-</td></tr></table>
+## Data and insights
 
-## 03 Quick categories
+Switch to Income for an independent breakdown. Use the arrows to compare months or years. Transfers and returned principal do not inflate income.
 
-<table><tr><td width="36%" valign="top"><img src="stash-03.png" width="300" alt="STASH Quick categories with sample data"></td><td valign="top">
+Review net savings, daily average, no-spend days, the largest expense category and spending against the previous period. Lending totals cover all time.
 
-### Missing a category?
+[<img src="stash-18.png" width="320" alt="Data and insights example">](stash-18.png) [<img src="stash-21.png" width="320" alt="Data and insights details">](stash-21.png)
 
-**Transaction / + beside Category**
+## Category history
 
-Tap the small plus beside Category while entering an amount. The editor shows categories for the current transaction type. Your draft stays open underneath.
+Open a category to see its subcategories and amounts for the selected period. Here, the Food total includes only your share and any unpaid portion you chose to expense.
 
-Enter Snacks and select Food under Inside category. Save to select Food and Snacks in the draft. Choose None instead to create a main category.
+Tap a subcategory to see its all-time transaction history. Open an entry to edit it or return to the expanded category.
 
-Use Action to rename an existing item. A category with children, transactions or a budget is protected from deletion here. Saving a category and saving the transaction are separate steps.
+[<img src="stash-19.png" width="320" alt="Category history example">](stash-19.png) [<img src="stash-20.png" width="320" alt="Category history details">](stash-20.png)
 
-</td></tr></table>
+## Accounts
 
-## 04 Transaction history
+Check balances by account. Turn off inclusion in the total to keep an account visible without counting it on Home.
 
-<table><tr><td width="36%" valign="top"><img src="stash-04.png" width="300" alt="STASH Transaction history with sample data"></td><td valign="top">
+Tap an account to review its balance and dated transactions, including transfers in either direction.
 
-### Find and correct an entry
+[<img src="stash-09.png" width="320" alt="Accounts example">](stash-09.png) [<img src="stash-10.png" width="320" alt="Accounts details">](stash-10.png)
 
-**Home / Transactions**
+## Transfers and setup
 
-Scroll below the entry buttons to see transactions grouped by date. A note identifies the entry, and the smaller line shows its category and account. Transfers show both accounts.
+Select two different accounts and an amount. A transfer moves cash between them without creating income or an expense.
 
-On 21 December, Market and Lunch total ₹1,060. Design work adds ₹1,200. The difference for the day is ₹140.
+In Profile, edit an account name, group or balance. Changing the balance creates an adjustment.
 
-Tap a row to edit the amount, account, category or date. Save to apply the correction. To remove an entry, tap Delete and confirm with a second tap.
+[<img src="stash-11.png" width="320" alt="Transfers and setup example">](stash-11.png) [<img src="stash-13.png" width="320" alt="Transfers and setup details">](stash-13.png)
 
-</td></tr></table>
+## Split a bill
 
-## 05 Statistics
+Choose Expense, enter the full bill and turn on Mark as Lent. Add a name, amount and optional due date per friend. A ₹900 bill with two ₹300 shares leaves ₹300 of personal spending.
 
-<table><tr><td width="36%" valign="top"><img src="stash-05.png" width="300" alt="STASH Statistics with sample data"></td><td valign="top">
+In Accounts, filter Lent money by person or status. The latest five rows fit in the history window. Scroll inside it for older entries and expand a row to see repayments.
 
-### What does a typical spending day cost?
+[<img src="stash-15.png" width="320" alt="Split a bill example">](stash-15.png) [<img src="stash-22.png" width="320" alt="Split a bill details">](stash-22.png)
 
-**Statistics / Monthly movement**
+## Repayment and write-off
 
-Use the month arrows to compare periods. Select Spent to see daily expenses or Income to see when money arrived. Taller bars mean larger daily totals.
+Choose Income → Lent Money Received or Record repayment in Accounts. Select the original bill, receiving account and partial or full amount. A repayment increases cash without adding income.
 
-The average uses only days with activity of the selected type. The sample has ₹14,010 of spending across five days, or ₹2,802 per active day.
+If Robin returns ₹200 of ₹300, Mark as Expense moves only ₹100 to the original category. No second debit occurs. Filter by Marked as expense to see ₹100. Reopen reverses the classification.
 
-A month with one large rent payment can look expensive even when most days are quiet. Check the calendar below to identify the payment.
+[<img src="stash-23.png" width="320" alt="Repayment and write-off example">](stash-23.png) [<img src="stash-24.png" width="320" alt="Repayment and write-off details">](stash-24.png)
 
-</td></tr></table>
+## Profile and backup
 
-## 06 Calendar
+Edit your display name, picture, accounts and category lists. Data lives in this browser or installed app. No sign-up or automatic cloud sync is required.
 
-<table><tr><td width="36%" valign="top"><img src="stash-06.png" width="300" alt="STASH Calendar with sample data"></td><td valign="top">
+Save a JSON backup before changing devices or removing the app. Restore replaces existing records. CSV is for analysis. Select month and year under Monthly PDF report and choose Print / Save PDF.
 
-### What happened on this date?
-
-**Statistics / Calendar**
-
-Select a numbered day. The highlighted date and the list beneath the calendar change together. Daily figures show income and expenses separately.
-
-The 21st has three entries. Match each note and amount against a receipt or bank statement, then tap a row if you need to correct it.
-
-A transfer can appear in the list without adding to either daily figure. Scroll farther down for the month's expense and income breakdowns.
-
-</td></tr></table>
-
-## 07 Category breakdowns
-
-<table><tr><td width="36%" valign="top"><img src="stash-07.png" width="300" alt="STASH Category breakdowns with sample data"></td><td valign="top">
-
-### Where did the money go?
-
-**Statistics / More analytics**
-
-The two monthly lists under the calendar separate spending from income. Expand a category to see its subcategories. Entries recorded directly against the parent appear under no subcategory.
-
-In More analytics, choose Month or Year, then Expense or Income. Use the arrows to change the period. Each percentage is a share of the selected total.
-
-Housing accounts for ₹10,500 of ₹14,010 spent, about 75%. Percentages are rounded independently and can add up to slightly more or less than 100%.
-
-</td></tr></table>
-
-## 08 Budgets
-
-<table><tr><td width="36%" valign="top"><img src="stash-08.png" width="300" alt="STASH Budgets with sample data"></td><td valign="top">
-
-### How much room is left?
-
-**Statistics / Budgets**
-
-Tap + Budget. Choose Whole month or a main expense category, enter a limit in rupees and save. Category spending includes its subcategories.
-
-Food spending is ₹2,360 against ₹6,000, leaving ₹3,640. The same spending also counts toward the whole-month limit. Adding the two bars together would count it twice.
-
-Tap a limit to change or delete it. Limits carry across months while the amount spent follows the selected month. You can still record expenses after reaching a limit.
-
-</td></tr></table>
-
-## 09 Accounts
-
-<table><tr><td width="36%" valign="top"><img src="stash-09.png" width="300" alt="STASH Accounts with sample data"></td><td valign="top">
-
-### Choose what counts toward your balance
-
-**Accounts**
-
-Start with Cash, Bank, Wallet and Savings. Each group shows the accounts it contains and their individual balances. Tap an account name to open its history.
-
-Use Include in total balance to control the Home figure. For example, turn it off for Savings to keep that money separate from everyday spending.
-
-The account and its history stay visible. Use Transfer to move funds or open Profile and find Edit Accounts to add or change an account.
-
-</td></tr></table>
-
-## 10 Account history
-
-<table><tr><td width="36%" valign="top"><img src="stash-10.png" width="300" alt="STASH Account history with sample data"></td><td valign="top">
-
-### Check a single balance
-
-**Accounts / Bank**
-
-Tap Bank to see its current balance and the entries that changed it. The list includes transfers in both directions so you can follow money between accounts.
-
-In the sample, Bank holds ₹26,710 and Cash holds ₹2,480. Both are included, so together they explain the ₹29,190 on Home.
-
-Compare entries with your statement. Tap a transaction to correct a mistake, or use the Accounts back button to check the other side of a transfer.
-
-</td></tr></table>
-
-## 11 Transfers
-
-<table><tr><td width="36%" valign="top"><img src="stash-11.png" width="300" alt="STASH Transfers with sample data"></td><td valign="top">
-
-### Move money without counting it twice
-
-**Accounts / Transfer**
-
-Use Transfer when both accounts belong to you. A cash withdrawal moves money from Bank to Cash. Select two different accounts and check their direction.
-
-Enter ₹4,000, check the date and time, then select Bank as the source and Cash as the destination. Add an optional note and save.
-
-Bank falls by ₹4,000 and Cash rises by ₹4,000. Income and expenses stay unchanged. Total balance also stays unchanged when both accounts are included.
-
-</td></tr></table>
-
-## 12 Profile
-
-<table><tr><td width="36%" valign="top"><img src="stash-12.png" width="300" alt="STASH Profile with sample data"></td><td valign="top">
-
-### Make the categories your own
-
-**Profile**
-
-Tap the pencil by the profile name to edit the name or choose a photo. Save to show the updated profile on this device.
-
-Expand Expense categories or Income categories to review the available choices. Tap an existing item to rename it, or use + Category or subcategory to create one.
-
-Choose the type and a parent category when adding a subcategory. Check the type before saving. Below these lists are the account editor and backup controls.
-
-</td></tr></table>
-
-## 13 Account setup
-
-<table><tr><td width="36%" valign="top"><img src="stash-13.png" width="300" alt="STASH Account setup with sample data"></td><td valign="top">
-
-### Set the right starting balance
-
-**Profile / Edit Accounts**
-
-Tap + Account to create an account or select an existing one to edit it. Enter a name, a group and the current balance. Accounts with the same group appear together.
-
-Enter the amount already held when you start tracking. Changing an existing balance records the difference as a dated balance adjustment.
-
-If a purchase is missing, record the expense instead so it appears in spending reports. An account with transaction history cannot be deleted.
-
-</td></tr></table>
-
-## 14 Backup and restore
-
-<table><tr><td width="36%" valign="top"><img src="stash-14.png" width="300" alt="STASH Backup and restore with sample data"></td><td valign="top">
-
-### Take your records with you
-
-**Profile / Backup**
-
-Choose Save backup to download a JSON file with transactions, accounts, categories, budgets and profile details. Store it privately. Export CSV creates a transaction spreadsheet for analysis.
-
-To move devices, open STASH on the destination and choose the JSON file under Backup. Restore replaces the current records. Save a separate copy of any destination data first.
-
-Check balances and recent transactions after restoring. The public site stores data in the current browser. It does not automatically sync between browsers or devices. Back up before clearing site data or removing an installation.
-
-</td></tr></table>
+[<img src="stash-12.png" width="320" alt="Profile and backup example">](stash-12.png) [<img src="stash-14.png" width="320" alt="Profile and backup details">](stash-14.png)
 
 ## Installation and backup
 
-[Open STASH](https://sid-pv.github.io/STASH/) in your regular browser. You can use all four tabs without installing anything.
+Open [STASH](https://sid-pv.github.io/STASH/) online first. In Safari use Share → Add to Home Screen. In a supported desktop or Android browser use Install app. The service worker caches launch files for repeat visits. Browser storage is local to the device and browsing context.
 
-- **iPhone or iPad** — Open in Safari, choose Share, then Add to Home Screen.
-- **Android** — Open in Chrome and look for Install app or Add to Home screen in the menu.
-- **Desktop** — Use the install option if your browser offers it, or bookmark the page.
+A reminder appears after seven days without a backup request. Verify that the downloaded file exists. Clearing site data or deleting an installation can remove records. Store exported files privately.
 
-**Before changing devices or reinstalling**, open Profile → Backup → Save backup. Keep the JSON file somewhere private and verify the restored records before deleting the original. CSV is for spreadsheet analysis. Restore accepts a STASH JSON backup.
+## Run locally
 
-The public GitHub repository contains the website and example screenshots. Your entries live in browser storage. Never upload your personal backup to the repository.
+Serve the repository root over localhost, for example with `python -m http.server 8000`, and open `http://localhost:8000/`. No build step is required.
+
+Built with HTML, CSS, JavaScript, SVG, localStorage, a web app manifest and a service worker. Hosted on GitHub Pages.
+

@@ -111,6 +111,24 @@ details[open] .pie-row:after{transform:rotate(180deg)}
 #dlg .share .row label{min-width:120px}
 #dlg .split #lend{width:100%;border:1px solid #666}
 #dlg .split #lend[aria-pressed=true]{background:#fff;color:#111}
+.lent-window{max-height:530px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+.lent-window .loan{position:relative;margin:0;padding:0;min-height:106px}
+.lent-window summary{height:105px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-right:98px;cursor:pointer}
+.lent-window summary>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lent-window summary::-webkit-details-marker{display:none}
+.lent-window .convert{position:absolute;right:0;top:20px;width:92px;font-size:12px;line-height:1.25;padding:8px 4px;min-height:48px;margin:0;border:1px solid #555;background:linear-gradient(#282828,#151515)}
+.lent-window .loan:has(details[open]){padding-bottom:14px}
+.lent-window .loan:has(details[open]) summary{height:auto;min-height:105px}
+.lent-window .loan:has(details[open]) summary>*{white-space:normal}
+.report-panel{background:linear-gradient(145deg,#181818,#090909)!important}
+.report-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,38%);gap:8px;margin:14px 0}
+.report-picker select{display:block;width:100%;max-width:100%;height:46px;font-size:16px;background:#111;color:white;border:1px solid #333;border-radius:12px;padding:0 10px}
+.report-panel button{width:100%;font-weight:600;background:#eee;color:#111}
+.card input,.card select,dialog input,dialog select{box-sizing:border-box;min-width:0;max-width:100%}
+.card .grow,.month-summary>div,.item>div,.account-main{overflow-wrap:anywhere;min-width:0}
+.card:has(>#file) #file{font-size:13px;padding:8px}
+#file::file-selector-button{color:#eee;background:#222;border:1px solid #444;border-radius:8px;padding:8px;margin-right:8px}
+@media(max-width:359px){.card.row:has(>.grow>.mut){flex-direction:column;align-items:stretch}.card.row>.grow:has(>.mut){display:flex;justify-content:space-between}.cal .d{font-size:10px}}
 #paper{display:none}
 @media print{body:has(#paper)>:not(#paper){display:none!important}#paper{display:block}body:has(#paper),#paper *{color:black!important;background:white!important;color-scheme:light}#paper p{break-inside:avoid}}
 </style></head><body class="booting">
@@ -266,8 +284,9 @@ Home(){
 History(){return `${monthBar()}<div class="card"><input id="find" placeholder="Search all transactions" value="${esc(find)}"></div><div id="hist">${hist()}</div>`},
 Calendar(){
  const first=new Date(month+'-01T12:00').getDay();let c=['S','M','T','W','T','F','S'].map(x=>`<div class="mut" style="min-height:0">${x}</div>`).join('')+'<div></div>'.repeat(first);
+ const compact=v=>v>=100000?+(v/100000).toFixed(1)+'L':v>=10000?+(v/1000).toFixed(1)+'k':Math.round(v);
  for(let i=1;i<=days();i++){const d=month+'-'+pad(i),a=S.tx.filter(t=>t.d===d),e=sum(a,'ex'),n=sum(a,'in');
-  c+=`<div class="d ${d===day?'pick':''}" data-day="${d}">${i}<br><span class="in">${n?Math.round(n):''}</span><br><span class="ex">${e?Math.round(e):''}</span></div>`}
+  c+=`<div class="d ${d===day?'pick':''}" data-day="${d}">${i}<br><span class="in">${n?compact(n):''}</span><br><span class="ex">${e?compact(e):''}</span></div>`}
  return `${monthBar()}${totals(inMonth())}<div class="card cal">${c}</div><div class="card"><h3>${dayName(day)}</h3>${list(S.tx.filter(t=>t.d===day))}</div>`},
 Stats(){
  const records=S.tx.filter(t=>t.d.startsWith(period==='m'?month:month.slice(0,4)));
@@ -532,7 +551,7 @@ const cash='min="0.01" step="0.01" inputmode="decimal" required';
 let undoTx=null;
 function removeEntry(t){
  if(t.shares?.some(s=>paid(s.id)))return 'Remove linked repayments first.';
- if(t.payFor&&loans().find(l=>l.s.id===t.payFor)?.s.loss)return 'Reopen the balance in Accounts first.';
+ if(t.payFor&&loans().find(l=>l.s.id===t.payFor)?.s.loss)return 'Reopen from the original bill in Home first.';
  S.tx=S.tx.filter(x=>x.id!==t.id);undoTx=t;
  setTimeout(()=>{if(undoTx===t){undoTx=null;$('#undoBar')?.remove()}},12000);
 }
@@ -589,7 +608,7 @@ function splitForm(f,old){
      if(!n.note)n.note=l.t.note||catName(l.t.c);
    }
    if(active&&n.k==='ex'){
-     n.shares=[...people.children].map(r=>({id:r.dataset.key,person:r.querySelector('[name=person]').value.trim(),amount:cents(r.querySelector('.portion').value),due:r.querySelector('[name=due]').value,loss:old?.shares?.find(s=>s.id===r.dataset.key)?.loss||0}));
+     n.shares=[...people.children].map(r=>({id:r.dataset.key,person:r.querySelector('[name=person]').value.trim(),amount:cents(r.querySelector('.portion').value),due:r.querySelector('[name=due]').value,lossDate:old?.shares?.find(s=>s.id===r.dataset.key)?.lossDate||null,loss:old?.shares?.find(s=>s.id===r.dataset.key)?.loss||0}));
      if(!n.shares.length||n.shares.some(s=>!s.person||s.amount<=0||s.due&&s.due<n.d))return 'Check person, share and due date.';
      if(n.shares.reduce((v,s)=>v+s.amount,0)>cents(n.a))return 'Shares exceed the bill.';
    }
@@ -598,7 +617,7 @@ function splitForm(f,old){
      const next=n.shares?.find(x=>x.id===s.id);
      if((paid(s.id)||s.loss)&&(!next||next.amount<paid(s.id)+s.loss||next.person!==s.person||s.loss&&s.amount!==next.amount||S.tx.some(t=>t.payFor===s.id&&t.d<n.d)))return 'Check linked repayments or reopen the share first.';
    }
-   if(old?.payFor&&pending.find(l=>l.s.id===old.payFor)?.s.loss)return 'Reopen this share in Accounts before editing.';
+   if(old?.payFor&&pending.find(l=>l.s.id===old.payFor)?.s.loss)return 'Reopen from the original bill in Home first.';
    if(old?.payFor&&old.payFor!==n.payFor&&!confirm('Remove the old repayment link and reopen its balance?'))return 'Payment unchanged.';
    if(!n.payFor&&['ex','in'].includes(n.k)&&!n.c&&(!old||old.c||old.payFor||old.k!==n.k))return 'Choose a category.';
  };
@@ -612,22 +631,29 @@ editTx=function(id,k){
 let person='',stateFilter='',filters={};
 const rowBefore=txRow;
 txRow=function(t){
- const detail=t.payFor||t.shares?loans().filter(l=>l.t.id===t.id||l.s.id===t.payFor).map(l=>`${t.payFor?'Received from':'Lent to'} ${l.s.person} · ${l.status} · ${rs(l.left/100)} left`).join(' / '):'';
- return rowBefore(detail?{...t,memo:[t.memo,detail].filter(Boolean).join(' · ')}:t)
+ const detail=t.payFor||t.shares?loans().filter(l=>l.t.id===t.id||l.s.id===t.payFor).map(l=>l.s.loss&&t.payFor?`Received from ${l.s.person} · ${rs(l.s.loss/100)} marked as expense`:l.s.loss?`Lent → Expense · ${l.s.person} · ${rs(l.s.loss/100)} not returned${l.s.lossDate?' · '+l.s.lossDate:''}`:`${t.payFor?'Received from':'Lent to'} ${l.s.person} · ${l.status} · ${rs(l.left/100)} left`).join(' / '):'';
+ const html=rowBefore(detail?{...t,memo:[t.memo,detail].filter(Boolean).join(' · ')}:t);
+ return html+(t.shares||[]).filter(s=>s.loss).map(s=>`<button data-loss="${esc(s.id)}">Reopen · ${esc(s.person)}</button>`).join('')
 };
 function ledger(){
- const all=loans();
+ const order=new Map(S.tx.map((t,i)=>[t,i]));
+ const all=loans().slice().sort((a,b)=>(b.t.d+b.t.t).localeCompare(a.t.d+a.t.t)||order.get(b.t)-order.get(a.t));
  const people=[...new Set(all.map(l=>l.s.person))];
  if(!people.includes(person))person='';
  const selected=all.filter(l=>!person||person===l.s.person);
+ const rows=selected.filter(l=>!stateFilter||l.status===stateFilter);
  return `<h2>Lent money</h2><div class="card">${select('Person','who',[['','Everyone'],...people.map(n=>[n,n])],person)}
- <h3>To receive · ${rs(selected.reduce((v,l)=>v+l.left,0)/100)}</h3>
+ <h3>${stateFilter==='Marked as expense'?'Marked as expense':stateFilter==='Settled'?'Received':'To receive'} · ${rs(rows.reduce((v,l)=>v+(stateFilter==='Marked as expense'?l.s.loss:stateFilter==='Settled'?l.received:l.left),0)/100)}</h3>
+ ${!stateFilter&&selected.some(l=>l.s.loss)?`<p>Marked as expense · ${rs(selected.reduce((n,l)=>n+(l.s.loss||0),0)/100)}</p>`:''}
  ${select('Status','status',[['','All'],...['Pending','Partially received','Settled','Marked as expense'].map(n=>[n,n])],stateFilter)}
- ${selected.filter(l=>!stateFilter||l.status===stateFilter).map(({s,t,left,status,received})=>`<details class="loan"><summary>${esc(s.person)} · ${rs(left/100)} left<br><small>${esc(t.note||catName(t.c))} · ${t.d} · ${status} ${left&&s.due?(s.due<today()?' · Overdue ':' · Due ')+s.due:''}</small></summary>
- <p>${esc(catName(t.c))} · Lent ${rs(s.amount/100)} · Received ${rs(received/100)}</p>
+ <h3>Lent Transaction History</h3>
+ <div class="lent-window" role="region" aria-label="Lent transaction history" tabindex="0">
+ ${rows.map(({s,t,left,status,received})=>`<div class="loan">
+ <details><summary><b>› ${esc(s.person)} · ${rs((s.loss||left||s.amount)/100)}</b><small>${esc(t.note||catName(t.c))} · ${esc(t.d)}</small><small>${status} ${left&&s.due?(s.due<today()?' · Overdue ':' · Due ')+esc(s.due):''}</small></summary>
+ <p>${esc(catName(t.c))} · Lent ${rs(s.amount/100)} · Received ${rs(received/100)}</p>${s.loss?`<p>Lent → Expense · ${rs(s.loss/100)}${s.lossDate?` · ${esc(s.lossDate)}`:''}</p>`:''}
  ${left?`<button data-receive="${esc(s.id)}">Record repayment</button>`:''}
- ${left||s.loss?`<button data-loss="${esc(s.id)}">${s.loss?'Reopen':'Mark as Expense'}</button>`:''}
- ${list([t,...S.tx.filter(x=>x.payFor===s.id)])}</details>`).join('')||'<p class="mut">No matching payments</p>'}</div>`
+ ${list([t,...S.tx.filter(x=>x.payFor===s.id)])}</details>
+ ${left?`<button class="convert" data-loss="${esc(s.id)}">Mark as Expense</button>`:''}</div>`).join('')||'<p class="mut">No matching payments</p>'}</div></div>`
 }
 function scheduleForm(id){
  const r=S.rules?.find(x=>x.id===id);
@@ -675,7 +701,7 @@ function insight(key){
  return `<div class="card"><h3>Insights · ${key}</h3><p>Net savings ${rs(income-expense)}${income?' · '+((income-expense)*100/income).toFixed(1)+'%':''}</p><p>Daily average · ${rs(elapsed?expense/elapsed:0)} · ${elapsed-active} no-spend days</p><p>Spending ${delta?rs(Math.abs(delta))+(delta>0?' higher':' lower'):'unchanged'} vs ${prior}</p>${top?`<p>Top expense · ${esc(catName(top[0]))} · ${rs(top[1])}</p>`:''}</div>`
 }
 views.Data=()=>{const h=dataPage();const all=loans(),lent=all.reduce((n,l)=>n+l.s.amount,0),received=all.reduce((n,l)=>n+l.received,0),due=all.reduce((n,l)=>n+l.left,0);
- return h.includes('data-data-back')?h:h+insight(period==='m'?month:month.slice(0,4))+(lent?`<div class="card"><h3>Lending · All time</h3><p>${rs(received/100)} recovered of ${rs(lent/100)}</p><progress value="${received}" max="${lent}"></progress><p>To receive · ${rs(due/100)}</p><button data-tab="Accounts">View payments</button></div>`:'')};
+ return h.includes('data-data-back')?h:h+insight(period==='m'?month:month.slice(0,4))+(lent?`<div class="card"><h3>Lending · All time</h3><p>${rs(received/100)} recovered of ${rs(lent/100)}</p><progress value="${received}" max="${lent}"></progress><p>Marked as expense · ${rs((lent-received-due)/100)}</p><p>To receive · ${rs(due/100)}</p><button data-tab="Accounts">View payments</button></div>`:'')};
 hist=function(){
  const v=filters,q=find.toLowerCase();
  return grouped(S.tx.filter(t=>(!v.from||t.d>=v.from)&&(!v.until||t.d<=v.until)&&(!v.low||t.a>=+v.low)&&(!v.high||t.a<=+v.high)&&(!v.account||[t.ac,t.to].includes(v.account))&&(!v.category||[t.c,main(t.c)].includes(v.category))&&(!v.type||v.type===t.k)&&[t.note,t.memo,catName(t.c),acc(t.ac)?.n,t.a,t.payFor?loans().find(l=>l.s.id===t.payFor)?.s.person:'',...(t.shares||[]).map(s=>s.person)].join(' ').toLowerCase().includes(q)))
@@ -689,7 +715,7 @@ views.Home=()=>{
  if(S.tx.length&&(!S.backup||Date.now()-S.backup>7*86400000))root.querySelector('#hist').insertAdjacentHTML('beforebegin','<button style="width:100%;margin-bottom:10px" data-exp="json">Backup reminder · Save a copy</button>');
  return root.innerHTML
 };
-views.Profile=()=>profilePage()+`<div class="card"><h3>Monthly PDF report</h3><input type="month" id="reportMonth" value="${month}"><p class="mut">Choose Save as PDF in the print menu.</p><button data-report>Print / Save PDF</button></div><div class="card">Last backup request · ${S.backup?new Date(S.backup).toLocaleDateString():'None'}</div>`;
+views.Profile=()=>profilePage()+`<div class="card report-panel"><h3>Monthly PDF report</h3><div class="report-picker"><select id="reportMonth" aria-label="Report month">${opts(Array.from({length:12},(_,i)=>[pad(i+1),new Date(2026,i,1).toLocaleString('en-IN',{month:'long'})]),month.slice(5))}</select><select id="reportYear" aria-label="Report year">${opts([...new Set([month,today(),...S.tx.map(t=>t.d)].map(d=>d.slice(0,4)))].sort().reverse().map(y=>[y,y]),month.slice(0,4))}</select></div><p class="mut">Choose Save as PDF in the print menu.</p><button data-report>Print / Save PDF</button></div><div class="card">Last backup request · ${S.backup?new Date(S.backup).toLocaleDateString():'None'}</div>`;
 function report(key){
  if(!/^\d{4}-\d{2}$/.test(key))return;
  const rows=S.tx.filter(t=>t.d.startsWith(key)).sort((a,b)=>a.d.localeCompare(b.d));
@@ -700,7 +726,7 @@ function report(key){
    const label=(t.k==='ex'?'Expense':'Income')+' · '+catName(t.c);
    breakdown.set(label,(breakdown.get(label)||0)+own(t))
  }
- paper.innerHTML=`<h1>STASH · ${key}</h1>${totals(rows)}${insight(key)}<h2>Categories</h2>${[...breakdown].map(([name,value])=>`<p>${esc(name)} · ${rs(value)}</p><progress max="${Math.max(...breakdown.values())}" value="${value}"></progress>`).join('')}<h2>Closing balances</h2>${S.accounts.map(a=>`<p>${esc(a.n)} · ${rs(balance(a.id,end))}</p>`).join('')}<h2>Transactions</h2>${rows.map(t=>`<p>${t.d} · ${esc(acc(t.ac)?.n)} · ${t.payFor?'Repayment · '+esc(loans().find(l=>l.s.id===t.payFor)?.s.person):esc(({ex:'Expense',in:'Income',tr:'Transfer'})[t.k]||t.k)} · ${esc(t.c?catName(t.c):'')} ${esc(t.note)} ${esc(t.memo)} · ${rs(t.a)} ${t.shares?' · Own expense '+rs(own(t)):''} ${(t.shares||[]).map(s=>esc(s.person)+' '+rs(s.amount/100)).join(', ')}</p>`).join('')}`;
+ paper.innerHTML=`<h1>STASH · ${key}</h1>${totals(rows)}${insight(key)}<h2>Categories</h2>${[...breakdown].map(([name,value])=>`<p>${esc(name)} · ${rs(value)}</p><progress max="${Math.max(...breakdown.values())}" value="${value}"></progress>`).join('')}<h2>Closing balances</h2>${S.accounts.map(a=>`<p>${esc(a.n)} · ${rs(balance(a.id,end))}</p>`).join('')}<h2>Transactions</h2>${rows.map(t=>`<p>${t.d} · ${esc(acc(t.ac)?.n)} · ${t.payFor?'Repayment · '+esc(loans().find(l=>l.s.id===t.payFor)?.s.person):esc(({ex:'Expense',in:'Income',tr:'Transfer'})[t.k]||t.k)} · ${esc(t.c?catName(t.c):'')} ${esc(t.note)} ${esc(t.memo)} · ${rs(t.a)} ${t.shares?' · Own expense '+rs(own(t)):''} ${(t.shares||[]).map(s=>esc(s.person)+' '+rs(s.amount/100)+(s.loss?' · Lent → Expense '+rs(s.loss/100):'')).join(', ')}</p>`).join('')}`;
  $('#paper')?.remove();document.body.append(paper);window.print()
 }
 document.addEventListener('afterprint',()=>$('#paper')?.remove());
@@ -712,7 +738,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if('report'in d)report($('#reportMonth').value);
+ if('report'in d)report($('#reportYear').value+'-'+$('#reportMonth').value);
  if('clear'in d){filters={};find='';render()}
  if('rule'in d)scheduleForm(d.rule);
  if(d.receive){
@@ -721,7 +747,7 @@ document.addEventListener('click',e=>{
  }
  if(d.loss){
    const l=loans().find(x=>x.s.id===d.loss);
-   form(l.s.loss?'Reopen payment':'Mark as Expense',`<p>${esc(l.s.person)} · ${rs((l.s.loss||l.left)/100)}</p><p>Updates the original expense on ${l.t.d}. No money moves.</p>`,()=>{l.s.loss=l.s.loss?0:l.left})
+   form(l.s.loss?'Reopen payment':'Mark as Expense',`<p>${esc(l.s.person)} · ${rs((l.s.loss||l.left)/100)}</p><p>${esc(l.t.note||catName(l.t.c))} · ${esc(l.t.d)}</p><p>${l.s.loss?"Restore this amount to pending payments.":"Only the unpaid amount becomes an expense in the original category."} Your account balance stays the same.</p>`,()=>{l.s.loss=l.s.loss?0:l.left;l.s.lossDate=l.s.loss?today():null})
  }
  if('undo'in d&&undoTx){
  const link=loans().find(l=>l.s.id===undoTx.payFor);

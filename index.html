@@ -90,9 +90,11 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 .pie-switch button{flex:1;min-width:0;overflow-wrap:anywhere;background:none;border:0;border-radius:0;border-bottom:2px solid #333;color:#aaa}
 .pie-switch b{display:block;margin-top:4px}
 .pie-switch [aria-pressed=true]{color:#fff;border-color:#fff}
-.pie-chart{position:relative;margin:14px 0;container-type:inline-size}
-.pie-chart div{position:absolute;width:21.5%;transform:translateY(-50%);font:12px/1.35 system-ui;font-size:clamp(10px,3.4cqw,15px)}
-.pie-chart b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pie-chart{position:relative;margin:16px 0;container-type:inline-size;border-radius:24px;background:radial-gradient(ellipse at 50% 38%,#393939,#161616 52%,#090909 85%);box-shadow:inset 0 1px #ffffff26,inset 0 0 0 1px #ffffff0d}
+.pie-chart div{position:absolute;width:21%;transform:translateY(-50%);font:600 clamp(12px,3.9cqw,17px)/1.35 system-ui;font-variant-numeric:tabular-nums}
+.pie-chart b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#bbb;font:500 clamp(10px,3.2cqw,14px)/1.45 system-ui}
+.pie-chart text{fill:white;text-anchor:middle;font-weight:650;font-variant-numeric:tabular-nums}
+.pie-chart .wheel-label{fill:#bbb;letter-spacing:1.5px;font:500 9px system-ui}
 summary.pie-row{display:flex;align-items:center;gap:9px;min-height:32px;font-size:14px}
 .pie-row strong{color:#111;border-radius:6px;padding:4px 6px;text-align:center;min-width:52px;font-size:12px}
 .pie-row b{flex:1;overflow-wrap:anywhere}
@@ -277,24 +279,37 @@ Stats(){
    const name=esc(x.name);
    const segment=items.length===1?'<circle cx="180" cy="128" r="86"/>':
      `<path d="M180 128 L${point(angle)} A86 86 0 ${fraction>.5?1:0} 1 ${point(end)} Z"/>`;
-   shapes+=`<g fill="${color}" stroke="#111" stroke-width=".7"><title>${name} · ${pct} · ${rs(x.v)}</title>${segment}</g>`;
+   shapes+=`<g fill="${color}" stroke="#111" stroke-width="1.6"><title>${name} · ${pct} · ${rs(x.v)}</title>${segment}</g>`;
    const [px,py]=point(mid),side=px<180?0:1;
-   if(labels[side].length<6)labels[side].push({px,py,color,name,pct});
+   if(labels[side].length<4)labels[side].push({px,py,color,name,pct});
    angle=end;
    const subs=[...x.subs].map(([s,v])=>`<button type="button" class="item" data-history-key="${esc(String(s))}"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></button>`).join('');
    return `<details class="card"><summary class="pie-row"><strong style="background:${color};color:${tone<120?'#fff':'#080808'}">${pct}</strong><b>${name}</b><span>${rs(x.v)}</span></summary>${subs}</details>`;
  }).join('');
  let captions='';
  labels.forEach((side,right)=>{
-   const step=Math.min(52,220/side.length);
+   const step=Math.min(57,208/side.length);
    side.sort((a,b)=>a.py-b.py).forEach(({px,py,color,name,pct},i)=>{
      const y=128+(i-(side.length-1)/2)*step;
      const bend=right?271:89;
-     shapes+=`<path d="M${px} ${py} C${bend} ${py} ${bend} ${y} ${right?279:81} ${y}" fill="none" stroke="#aaa"/>`;
-     captions+=`<div style="${right?'right':'left'}:0;top:${y/2.56}%;text-align:${right?'left':'right'}"><b>${name}</b>${pct}</div>`;
+     shapes+=`<path d="M${px} ${py} C${bend} ${py} ${bend} ${y} ${right?274:86} ${y}" fill="none" stroke="#888" stroke-width=".85"/>`;
+     captions+=`<div style="${right?'right':'left'}:2.5%;top:${y/2.56}%;text-align:${right?'left':'right'}"><b>${name}</b>${pct}</div>`;
    });
  });
- const chart=`<div class="pie-chart" aria-hidden="true"><svg viewBox="0 0 360 256">${shapes}</svg>${captions}</div>`;
+ const chart=`<div class="pie-chart" aria-hidden="true"><svg viewBox="0 0 360 256">
+ <defs>
+   <radialGradient id="hub" cx="38%" cy="12%" r="92%"><stop stop-color="#292929"/><stop offset="1" stop-color="#070707"/></radialGradient>
+   <linearGradient id="glint" x2=".35" y2="1"><stop stop-color="white" stop-opacity=".27"/><stop offset=".46" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".24"/></linearGradient>
+ </defs>
+ <g fill="none" stroke="#ffffff30"><ellipse cx="180" cy="128" rx="91" ry="91" stroke-dasharray="1 5"/></g>
+ <g style="filter:drop-shadow(0 5px 7px #0009)">${shapes}</g>
+ <ellipse cx="180" cy="128" rx="85" ry="85" fill="url(#glint)"/>
+ <ellipse cx="180" cy="128" rx="58" ry="58" fill="url(#hub)" stroke="#090909" stroke-width="4"/>
+ <ellipse cx="180" cy="128" rx="55.5" ry="55.5" fill="none" stroke="#ffffff24"/>
+ <text class="wheel-label" x="180" y="114">${skind==='in'?'INCOME':'EXPENSE'}</text>
+ <text x="180" y="138" style="font-size:${Math.min(20,151/rs(total).length)}px">${rs(total)}</text>
+ <text x="180" y="155" style="font:10px system-ui;fill:#aaa">${items.length} ${items.length===1?'category':'categories'}</text>
+ </svg>${captions}</div>`;
  const switches=[['in','Income'],['ex','Expense']].map(([k,label])=>`<button data-kind="${k}" aria-pressed="${skind===k}">${label}<b>${rs(sum(records,k))}</b></button>`).join('');
  return `<div class="pie-switch">${switches}</div>${monthBar()}${chips('period',period,[['m','Month'],['y','Year']])}${total?chart+rows:'<p class="card mut">No transactions for this period.</p>'}`;
 },

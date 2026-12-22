@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="color-scheme" content="dark">
-<style>html{background:#000;color-scheme:dark}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STASH by SID</title>
 <link rel="canonical" href="https://sid-pv.github.io/STASH/">
@@ -12,11 +11,6 @@
 <meta property="og:image:alt" content="STASH logo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://sid-pv.github.io/STASH/icon-512.png">
-<script>
-if(location.protocol==='https:' && /^\?v=\d+$/.test(location.search)){
-  history.replaceState(history.state,'',location.pathname+location.hash);
-}
-</script>
 <meta name="description" content="Track income, expenses and account balances with STASH by SID.">
 <meta property="og:title" content="STASH by SID">
 <meta property="og:site_name" content="STASH by SID">
@@ -45,7 +39,7 @@ if(location.protocol==='https:' && /^\?v=\d+$/.test(location.search)){
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
-:root{--bg:#000;--card:#0d0d0d;--line:#242424;--tx:#fafafa;--mut:#8c8c8c;--ac:#fff;--ex:#a8a8a8;--in:#fff}
+:root{color-scheme:dark;--bg:#000;--card:#0d0d0d;--line:#242424;--tx:#fafafa;--mut:#8c8c8c;--ac:#fff;--ex:#a8a8a8;--in:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;color-scheme:dark}
 main{max-width:620px;margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 90px)}
 button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
@@ -95,7 +89,17 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 <rect x="1" y="1" width="98" height="98" rx="23" fill="url(#silver)" stroke="white"/>
 <path d="M21 74L33 54Q41 42 53 52Q64 60 70 47L78 26" fill="none" stroke="black" stroke-width="10" stroke-linecap="round"/>
 </svg><strong>STASH</strong><small>BY SID</small></div></div>
-<script>const introStarted=performance.now()</script>
+<script>
+const introStarted=performance.now();
+if(location.protocol==='https:' && /^\?v=\d+$/.test(location.search)){
+  history.replaceState(history.state,'',location.pathname+location.hash);
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./launch-sw.js',{scope:'./'}).catch(()=>{});
+  },{once:true});
+}
+</script>
 <main id="view"><p class="mut">Loading…</p></main>
 <button id="add" class="pri" aria-label="Add transaction">+</button>
 <nav id="nav"></nav>

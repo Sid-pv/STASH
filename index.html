@@ -68,7 +68,9 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 #note-options [role=option]{display:block;padding:12px 14px;font-size:16px;line-height:21px;color:#eee;overflow-wrap:anywhere;cursor:pointer}
 #note-options [aria-selected=true],#note-options [role=option]:hover{background:#393939}
 #note-options mark{color:white;background:transparent;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-</style></head><body>
+.booting > :is(#view,#add,#nav){display:none!important}
+.booting::before{content:"";position:fixed;inset:0;background:#000 url("splash.png") center/contain no-repeat}
+</style></head><body class="booting">
 <main id="view"><p class="mut">Loading…</p></main>
 <button id="add" class="pri" aria-label="Add transaction">+</button>
 <nav id="nav"></nav>
@@ -385,5 +387,17 @@ document.addEventListener('touchstart',e=>{sx=e.target.closest('#trend')?e.touch
 document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
  const i=RANGES.findIndex(r=>r[0]===range)+(dx<0?1:-1);if(RANGES[i]){range=RANGES[i][0];pick='';render()}},{passive:true});
-render();start();
-</script><script src="stash.js"></script></body></html>
+const baseRenderer=render;
+</script><script src="stash.js"></script>
+<script>
+// Load balances only after STASH installs its account inclusion rules.
+if(render===baseRenderer){
+  $('#add').hidden=true;
+  $('#nav').remove();
+  $('#view').innerHTML='<p>STASH could not load. Check your connection and try again.</p><button id="retry">Retry</button>';
+  $('#retry').onclick=()=>location.reload();
+}else{
+  start();
+}
+document.body.classList.remove('booting');
+</script></body></html>

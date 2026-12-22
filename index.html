@@ -86,6 +86,19 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 #intro svg{display:block;width:clamp(62px,min(16vw,9vh),90px);margin:0 auto 8px;filter:drop-shadow(0 8px 7px #000)}
 #intro strong,#intro small{display:block;font:700 17px/1.5 system-ui;letter-spacing:2px}
 #intro small{font-size:11px;font-weight:500;letter-spacing:3px;margin-top:3px}
+#view:has(.pie-switch){filter:none}
+.pie-switch{display:flex;margin-bottom:10px}
+.pie-switch button{flex:1;min-width:0;overflow-wrap:anywhere;background:none;border:0;border-radius:0;border-bottom:2px solid #333;color:#aaa}
+.pie-switch b{display:block;margin-top:4px}
+.pie-switch [aria-pressed=true]{color:white;border-color:#ff756a}
+.pie-chart{position:relative;margin:14px 0;container-type:inline-size}
+.pie-chart div{position:absolute;width:21.5%;transform:translateY(-50%);font:12px/1.35 system-ui;font-size:clamp(10px,3.4cqw,15px)}
+.pie-chart b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+summary.pie-row{display:flex;align-items:center;gap:9px;min-height:32px;font-size:14px}
+.pie-row strong{color:#111;border-radius:6px;padding:4px 6px;text-align:center;min-width:52px;font-size:12px}
+.pie-row b{flex:1;overflow-wrap:anywhere}
+.pie-row:after{content:'⌄';color:#aaa}
+details[open] .pie-row:after{transform:rotate(180deg)}
 </style></head><body class="booting">
 <div id="intro" class="splash"><div>
 <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -242,10 +255,50 @@ Calendar(){
   c+=`<div class="d ${d===day?'pick':''}" data-day="${d}">${i}<br><span class="in">${n?Math.round(n):''}</span><br><span class="ex">${e?Math.round(e):''}</span></div>`}
  return `${monthBar()}${totals(inMonth())}<div class="card cal">${c}</div><div class="card"><h3>${dayName(day)}</h3>${list(S.tx.filter(t=>t.d===day))}</div>`},
 Stats(){
- const a=S.tx.filter(t=>t.k===skind&&t.d.startsWith(period==='m'?month:month.slice(0,4))),total=sum(a,skind),g={};
- for(const t of a){const m=main(t.c),x=(g[m]??={v:0,s:{}});x.v+=t.a;x.s[t.c]=(x.s[t.c]||0)+t.a}
- const rows=Object.entries(g).sort((x,y)=>y[1].v-x[1].v).map(([id,x])=>`<details class="card"><summary><b>${esc(catName(id))}</b> · ${rs(x.v)} <span class="mut">${Math.round(x.v/total*100)}%</span></summary><progress max="${total}" value="${x.v}"></progress>${Object.entries(x.s).map(([s,v])=>`<button type="button" class="item" data-history-key="${esc(s)}"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></button>`).join('')}</details>`).join('');
- return `${chips('period',period,[['m','Month'],['y','Year']])}<div style="height:8px"></div>${chips('kind',skind,[['ex','Expense'],['in','Income']])}<div style="height:8px"></div>${monthBar()}<div class="card big">${rs(total)}</div>${rows||'<div class="card mut">Nothing to show.</div>'}`},
+ const records=S.tx.filter(t=>t.d.startsWith(period==='m'?month:month.slice(0,4)));
+ const groups=new Map();
+ for(const t of records){
+   if(t.k!==skind||!(t.a>0))continue;
+   const id=main(t.c);
+   if(!groups.has(id))groups.set(id,{name:catName(id),v:0,subs:new Map()});
+   const x=groups.get(id);
+   x.v+=t.a;
+   x.subs.set(t.c,(x.subs.get(t.c)||0)+t.a);
+ }
+ const items=[...groups.entries()].sort((a,b)=>b[1].v-a[1].v);
+ const total=items.reduce((n,[,x])=>n+x.v,0);
+ const colors=['#ff756a','#ff9c55','#ffd050','#ffee53','#c6e95a','#77d482','#62dfd1','#78c4f9','#b499fa','#f59ad9'];
+ let angle=-Math.PI/2,shapes='';
+ const labels=[[],[]];
+ const rows=items.map(([id,x],i)=>{
+   const color=colors[i]||'hsl('+i*137.5+' 75% 70%)';
+   const fraction=x.v/total,mid=angle+Math.PI*fraction,end=angle+2*Math.PI*fraction;
+   const point=t=>[180+86*Math.cos(t),128+86*Math.sin(t)];
+   const pct=fraction<.0005?'&lt;0.1%':Number((fraction*100).toFixed(1))+'%';
+   const name=esc(x.name);
+   const segment=items.length===1?'<circle cx="180" cy="128" r="86"/>':
+     `<path d="M180 128 L${point(angle)} A86 86 0 ${fraction>.5?1:0} 1 ${point(end)} Z"/>`;
+   shapes+=`<g fill="${color}" stroke="#111" stroke-width=".7"><title>${name} · ${pct} · ${rs(x.v)}</title>${segment}</g>`;
+   const [px,py]=point(mid),side=px<180?0:1;
+   if(labels[side].length<6)labels[side].push({px,py,color,name,pct});
+   angle=end;
+   const subs=[...x.subs].map(([s,v])=>`<button type="button" class="item" data-history-key="${esc(String(s))}"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></button>`).join('');
+   return `<details class="card"><summary class="pie-row"><strong style="background:${color}">${pct}</strong><b>${name}</b><span>${rs(x.v)}</span></summary>${subs}</details>`;
+ }).join('');
+ let captions='';
+ labels.forEach((side,right)=>{
+   const step=Math.min(52,220/side.length);
+   side.sort((a,b)=>a.py-b.py).forEach(({px,py,color,name,pct},i)=>{
+     const y=128+(i-(side.length-1)/2)*step;
+     const bend=right?271:89;
+     shapes+=`<path d="M${px} ${py} C${bend} ${py} ${bend} ${y} ${right?279:81} ${y}" fill="none" stroke="${color}"/>`;
+     captions+=`<div style="${right?'right':'left'}:0;top:${y/2.56}%;text-align:${right?'left':'right'}"><b>${name}</b>${pct}</div>`;
+   });
+ });
+ const chart=`<div class="pie-chart" aria-hidden="true"><svg viewBox="0 0 360 256">${shapes}</svg>${captions}</div>`;
+ const switches=[['in','Income'],['ex','Expense']].map(([k,label])=>`<button data-kind="${k}" aria-pressed="${skind===k}">${label}<b>${rs(sum(records,k))}</b></button>`).join('');
+ return `<div class="pie-switch">${switches}</div>${monthBar()}${chips('period',period,[['m','Month'],['y','Year']])}${total?chart+rows:'<p class="card mut">No transactions for this period.</p>'}`;
+},
 More(){
  const groups=[...new Set(S.accounts.map(a=>a.g))];
  const accounts=groups.map(g=>`<div class="mut" style="margin-top:8px">${esc(g)}</div>`+S.accounts.filter(a=>a.g===g).map(a=>`<div class="item" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b>${rs(balance(a.id))}</b></div>`).join('')).join('');

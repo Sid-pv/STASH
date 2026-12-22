@@ -50,6 +50,11 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 .add.in{background:#fff;color:#000;border-color:#fff}.add.ex{background:#0d0d0d;color:#fff;border-color:#666}
 .badge{background:#fff;color:#000;border:1px solid #fff}.badge.down{background:transparent;color:#fff;border-color:#777}
 .cal .d{background:#151515}progress{accent-color:#fff}
+.note-anchor{position:relative}
+#note-options{position:absolute;bottom:100%;left:0;right:0;z-index:5;background:#202020;border:1px solid #555;border-radius:12px;max-height:min(185px,30dvh);overflow:auto;box-shadow:0 8px 24px #0008;overscroll-behavior:contain}
+#note-options [role=option]{display:block;padding:12px 14px;font-size:16px;line-height:21px;color:#eee;overflow-wrap:anywhere;cursor:pointer}
+#note-options [aria-selected=true],#note-options [role=option]:hover{background:#393939}
+#note-options mark{color:white;background:transparent;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
 <main id="view"><p class="mut">Loading…</p></main>
 <button id="add" class="pri" aria-label="Add transaction">+</button>
@@ -227,6 +232,73 @@ function form(title,body,onSave,onDelete){
  if(onDelete)$('#del').onclick=()=>{if(!armed){armed=true;$('#del').textContent='Tap again to delete';return}const bad=onDelete();if(bad)return err(bad);d.close();save();render()};
  d.showModal();return f;
 }
+function suggestNotes(input){
+ const label=input.closest('label');
+ label.classList.add('note-anchor');
+ const box=document.createElement('span');
+ box.id='note-options';
+ box.setAttribute('role','listbox');
+ box.setAttribute('aria-label','Previous notes');
+ box.hidden=true;
+ label.append(box);
+ input.autocomplete='off';
+ input.setAttribute('role','combobox');
+ input.setAttribute('aria-controls',box.id);
+ input.setAttribute('aria-autocomplete','list');
+ let active=-1;
+ const close=()=>{
+   active=-1;
+   box.hidden=true;
+   input.setAttribute('aria-expanded','false');
+   input.removeAttribute('aria-activedescendant');
+ };
+ close();
+ function select(row){
+   input.value=row.textContent;
+   close();
+   input.focus();
+   input.setSelectionRange(input.value.length,input.value.length);
+ }
+ function refresh(){
+   close();
+   box.replaceChildren();
+   const q=input.value.trim().toLowerCase();
+   if(!q)return;
+   const seen=new Set();
+   for(let i=S.tx.length-1;i>=0&&box.childElementCount<12;i--){
+     const note=String(S.tx[i].note||'').trim(),key=note.toLowerCase();
+     const at=key.indexOf(q);
+     if(at<0||seen.has(key))continue;
+     seen.add(key);
+     const row=document.createElement('div'),mark=document.createElement('mark');
+     row.id='note-choice-'+box.childElementCount;
+     row.setAttribute('role','option');
+     mark.textContent=note.slice(at,at+q.length);
+     row.append(note.slice(0,at),mark,note.slice(at+q.length));
+     row.onmousedown=e=>e.preventDefault();
+     row.onclick=e=>{e.preventDefault();select(row)};
+     box.append(row);
+   }
+   box.hidden=!box.childElementCount;
+   input.setAttribute('aria-expanded',String(!box.hidden));
+   if(!box.hidden)box.scrollTop=0;
+ }
+ input.addEventListener('input',refresh);
+ input.addEventListener('blur',close);
+ input.addEventListener('keydown',e=>{
+   if(e.isComposing||box.hidden)return;
+   if(e.key==='Escape'){e.preventDefault();close();return}
+   if(e.key==='Enter'&&active>=0){e.preventDefault();select(box.children[active]);return}
+   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+   e.preventDefault();
+   const rows=box.children;
+   if(active>=0)rows[active].setAttribute('aria-selected','false');
+   active=e.key==='ArrowUp'?(active<=0?rows.length-1:active-1):(active+1)%rows.length;
+   rows[active].setAttribute('aria-selected','true');
+   input.setAttribute('aria-activedescendant',rows[active].id);
+   rows[active].scrollIntoView({block:'nearest'});
+ });
+}
 function editTx(id,kind='ex'){
  const old=S.tx.find(t=>t.id===id),t=old||{k:kind,d:tab==='Calendar'||tab==='Home'?day:today(),t:new Date().toTimeString().slice(0,5),a:'',ac:S.accounts[0]?.id,note:'',memo:''};
  const accs=S.accounts.map(a=>[a.id,a.n]),adj=t.k.startsWith('adj');
@@ -247,6 +319,7 @@ function editTx(id,kind='ex'){
  const sync=()=>{const tr=k.value==='tr';$('#tobox').hidden=!tr;$('#catbox').hidden=tr||k.value.startsWith('adj');$('#al').textContent=tr?'From account':'Account';
   c.innerHTML=opts(S.cats.filter(x=>x.k===k.value&&!x.p).map(x=>[x.id,x.n]),main(t.c));subs()};
  k.onchange=sync;c.onchange=subs;sync();
+ suggestNotes(f.elements.note);
 }
 function editAcc(id){
  const a=acc(id);

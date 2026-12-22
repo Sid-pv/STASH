@@ -86,11 +86,10 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 #intro svg{display:block;width:clamp(62px,min(16vw,9vh),90px);margin:0 auto 8px;filter:drop-shadow(0 8px 7px #000)}
 #intro strong,#intro small{display:block;font:700 17px/1.5 system-ui;letter-spacing:2px}
 #intro small{font-size:11px;font-weight:500;letter-spacing:3px;margin-top:3px}
-#view:has(.pie-switch){filter:none}
 .pie-switch{display:flex;margin-bottom:10px}
 .pie-switch button{flex:1;min-width:0;overflow-wrap:anywhere;background:none;border:0;border-radius:0;border-bottom:2px solid #333;color:#aaa}
 .pie-switch b{display:block;margin-top:4px}
-.pie-switch [aria-pressed=true]{color:white;border-color:#ff756a}
+.pie-switch [aria-pressed=true]{color:#fff;border-color:#fff}
 .pie-chart{position:relative;margin:14px 0;container-type:inline-size}
 .pie-chart div{position:absolute;width:21.5%;transform:translateY(-50%);font:12px/1.35 system-ui;font-size:clamp(10px,3.4cqw,15px)}
 .pie-chart b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -267,11 +266,11 @@ Stats(){
  }
  const items=[...groups.entries()].sort((a,b)=>b[1].v-a[1].v);
  const total=items.reduce((n,[,x])=>n+x.v,0);
- const colors=['#ff756a','#ff9c55','#ffd050','#ffee53','#c6e95a','#77d482','#62dfd1','#78c4f9','#b499fa','#f59ad9'];
+ const tones=[248,94,194,66,220,147,108,207,82,172,56,232,131];
  let angle=-Math.PI/2,shapes='';
  const labels=[[],[]];
  const rows=items.map(([id,x],i)=>{
-   const color=colors[i]||'hsl('+i*137.5+' 75% 70%)';
+   const tone=tones[i%tones.length],color='rgb('+tone+' '+tone+' '+tone+')';
    const fraction=x.v/total,mid=angle+Math.PI*fraction,end=angle+2*Math.PI*fraction;
    const point=t=>[180+86*Math.cos(t),128+86*Math.sin(t)];
    const pct=fraction<.0005?'&lt;0.1%':Number((fraction*100).toFixed(1))+'%';
@@ -283,7 +282,7 @@ Stats(){
    if(labels[side].length<6)labels[side].push({px,py,color,name,pct});
    angle=end;
    const subs=[...x.subs].map(([s,v])=>`<button type="button" class="item" data-history-key="${esc(String(s))}"><span>${esc(s===id?'(no subcategory)':cat(s)?.n||'Other')}</span><span>${rs(v)}</span></button>`).join('');
-   return `<details class="card"><summary class="pie-row"><strong style="background:${color}">${pct}</strong><b>${name}</b><span>${rs(x.v)}</span></summary>${subs}</details>`;
+   return `<details class="card"><summary class="pie-row"><strong style="background:${color};color:${tone<120?'#fff':'#080808'}">${pct}</strong><b>${name}</b><span>${rs(x.v)}</span></summary>${subs}</details>`;
  }).join('');
  let captions='';
  labels.forEach((side,right)=>{
@@ -291,7 +290,7 @@ Stats(){
    side.sort((a,b)=>a.py-b.py).forEach(({px,py,color,name,pct},i)=>{
      const y=128+(i-(side.length-1)/2)*step;
      const bend=right?271:89;
-     shapes+=`<path d="M${px} ${py} C${bend} ${py} ${bend} ${y} ${right?279:81} ${y}" fill="none" stroke="${color}"/>`;
+     shapes+=`<path d="M${px} ${py} C${bend} ${py} ${bend} ${y} ${right?279:81} ${y}" fill="none" stroke="#aaa"/>`;
      captions+=`<div style="${right?'right':'left'}:0;top:${y/2.56}%;text-align:${right?'left':'right'}"><b>${name}</b>${pct}</div>`;
    });
  });

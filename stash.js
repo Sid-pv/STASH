@@ -32,14 +32,7 @@ const st=document.createElement('style');
 st.textContent=`main{max-width:500px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 112px)}#add{display:none!important}nav{max-width:500px;margin:auto;border-radius:22px 22px 0 0}nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-height:54px}nav svg{width:20px;height:20px;pointer-events:none}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 26px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#fff url("splash.png") -116.375px -211.167px / 274.458px 487.667px no-repeat}.brand strong,.brand small{display:block}.brand small{font-size:10px;letter-spacing:.16em;color:#999}`;
 st.textContent+=`button{min-height:44px}.hero{padding:23px;border:1px solid #2a2a2a;border-radius:24px;background:linear-gradient(140deg,#222,#0b0b0b);margin-bottom:16px}.hero-value{font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.eyebrow{font-size:11px;letter-spacing:.14em;color:#999}.actions{display:flex;gap:10px;margin:18px 0 26px}.actions button{flex:1}.period,.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.period button{background:none;border:0}.period [data-cycle]{flex:1;color:#aaa}.page-head{margin:12px 0 24px}h1{font-size:28px;letter-spacing:-.03em;margin:8px 0}h2{font-size:18px;margin:22px 0 10px}#find{margin:4px 0 12px}`;
 st.textContent+=`.account+.account{border-top:1px solid #242424}.account-main{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:12px 0;text-align:left}.include{display:flex;justify-content:space-between;align-items:center;color:#999;font-size:12px;padding:0 0 12px}.switch{width:46px;height:26px;min-height:26px;padding:3px;border-radius:20px;background:#333}.switch i{display:block;width:18px;height:18px;border-radius:50%;background:#999;transition:transform .2s}.switch[aria-checked=true]{background:#fff}.switch[aria-checked=true] i{background:#111;transform:translateX(19px)}button{transition:background .2s,color .2s,border-color .2s}`;
-st.textContent+=`.splash{position:fixed;inset:0;z-index:999;background:#000;pointer-events:none;animation:stashFade 2.8s forwards}.splash img{display:block;width:100%;height:100%;object-fit:contain}@keyframes stashFade{80%{opacity:1}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.splash{animation:none}}`;
 document.head.append(st);
-const splash=document.createElement('div');
-splash.className='splash';
-splash.innerHTML='<img src="splash.png" alt="STASH by SID">';
-splash.firstChild.onerror=()=>splash.remove();
-document.body.append(splash);
-setTimeout(()=>splash.remove(),matchMedia('(prefers-reduced-motion: reduce)').matches?1200:2800);
 if(!dl)dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 let accountPage=null;const accountList=views.Accounts;
 views.Accounts=function(){if(accountPage){const a=acc(accountPage),tx=S.tx.filter(t=>t.ac===accountPage||t.to===accountPage);return `${heading(esc(a.n))}<button data-account-back>‹ Accounts</button><div class="card"><div class="mut">Balance</div><div class="big">${rs(balance(a.id))}</div></div><h2>Transactions</h2>${tx.length?grouped(tx):'<p class="mut">No transactions yet</p>'}`}const root=document.createElement('div');root.innerHTML=accountList();root.querySelectorAll('.account-main[data-acc]').forEach(b=>{b.dataset.detail=b.dataset.acc;delete b.dataset.acc});root.querySelector('.actions [data-acc]')?.remove();return root.innerHTML};
@@ -89,7 +82,7 @@ function entryControls(f,head,catbox,plus){
  function refresh(){
    f.dataset.entry=k.value;
    for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.entry===k.value);
-   trigger.textContent=c.value?catName(s.value||c.value):'Choose category';
+   trigger.textContent=c.value?catName(s.value||c.value):'';
  }
  k.addEventListener('change',refresh);s.addEventListener("change",refresh);
  refresh();

@@ -69,8 +69,21 @@ nav{background:#000d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18p
 #note-options [aria-selected=true],#note-options [role=option]:hover{background:#393939}
 #note-options mark{color:white;background:transparent;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .booting > :is(#view,#add,#nav){display:none!important}
-.booting::before{content:"";position:fixed;inset:0;background:#000 url("splash.png") center/contain no-repeat}
+#intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse 51% 44% at 50% 45%,#38383b,transparent),#000;color:white;text-align:center}
+#intro div{animation:arrive .7s ease-out both}
+#intro svg{display:block;width:clamp(62px,min(16vw,9vh),90px);margin:0 auto 8px;filter:drop-shadow(0 8px 7px #000)}
+#intro strong,#intro small{display:block;font:700 17px/1.5 system-ui;letter-spacing:2px}
+#intro small{font-size:11px;font-weight:500;letter-spacing:3px;margin-top:3px}
+@keyframes arrive{from{transform:scale(.94);opacity:.8}}
+@media(prefers-reduced-motion:reduce){#intro div{animation:none}}
 </style></head><body class="booting">
+<div id="intro" class="splash"><div>
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<linearGradient id="silver" x2=".7" y2="1"><stop stop-color="#fafafa"/><stop offset=".68" stop-color="white"/><stop offset="1" stop-color="#aaa"/></linearGradient>
+<rect x="1" y="1" width="98" height="98" rx="23" fill="url(#silver)" stroke="white"/>
+<path d="M21 74L33 54Q41 42 53 52Q64 60 70 47L78 26" fill="none" stroke="black" stroke-width="10" stroke-linecap="round"/>
+</svg><strong>STASH</strong><small>BY SID</small></div></div>
+<script>const introStarted=performance.now()</script>
 <main id="view"><p class="mut">Loading…</p></main>
 <button id="add" class="pri" aria-label="Add transaction">+</button>
 <nav id="nav"></nav>
@@ -315,8 +328,8 @@ function suggestNotes(input){
  });
 }
 function editTx(id,kind='ex'){
- const old=S.tx.find(t=>t.id===id),t=old||{k:kind,d:tab==='Calendar'||tab==='Home'?day:today(),t:new Date().toTimeString().slice(0,5),a:'',ac:S.accounts[0]?.id,note:'',memo:''};
- const accs=S.accounts.map(a=>[a.id,a.n]),adj=t.k.startsWith('adj');
+ const old=S.tx.find(t=>t.id===id),t=old||{k:kind,d:tab==='Calendar'||tab==='Home'?day:today(),t:new Date().toTimeString().slice(0,5),a:'',ac:'',note:'',memo:''};
+ const accs=[['',''],...S.accounts.map(a=>[a.id,a.n])],adj=t.k.startsWith('adj');
  const f=form(old?'Edit transaction':'New transaction',
   field('Type',`<select name="k">${opts(adj?[[t.k,'Balance adjustment']]:[['ex','Expense'],['in','Income'],['tr','Transfer']],t.k)}</select>`)+
   field('Amount (₹)',`<input name="a" type="number" step="0.01" min="0.01" inputmode="decimal" value="${t.a}" required>`)+
@@ -324,7 +337,9 @@ function editTx(id,kind='ex'){
   field('<span id="al">Account</span>',`<select name="ac">${opts(accs,t.ac)}</select>`)+
   `<div id="tobox">${field('To account',`<select name="to">${opts(accs,t.to)}</select>`)}</div><div id="catbox">${field('Category',`<select name="c"></select>`)}${field('Subcategory',`<select name="s"></select>`)}</div>`+
   field('Note',`<input name="note" value="${esc(t.note)}">`)+field('Description',`<input name="memo" value="${esc(t.memo)}">`),
-  v=>{const a=Math.round(v.a*100)/100;if(!(a>0))return 'Enter an amount.';if(!v.ac)return 'Add an account first.';
+  v=>{const a=Math.round(v.a*100)/100;if(!(a>0))return 'Enter an amount.';if(!v.ac)return 'Choose an account.';
+   if(v.k==='tr'&&!v.to)return 'Choose a destination account.';
+   if(['in','ex'].includes(v.k)&&!v.c&&(!old||old.c||old.k!==v.k))return 'Choose a category.';
    if(v.k==='tr'&&v.to===v.ac)return 'Choose two different accounts.';
    const n={id:old?.id||uid(),d:v.d,t:v.t,k:v.k,a,ac:v.ac,to:v.k==='tr'?v.to:null,c:v.k==='ex'||v.k==='in'?v.s||v.c||null:null,note:v.note.trim(),memo:v.memo.trim()};
    S.tx=S.tx.filter(x=>x!==old).concat(n);day=n.d;month=n.d.slice(0,7)},
@@ -332,8 +347,12 @@ function editTx(id,kind='ex'){
  const k=f.elements.k,c=f.elements.c,s=f.elements.s;
  const subs=()=>s.innerHTML=opts([['','None'],...S.cats.filter(x=>x.p===c.value).map(x=>[x.id,x.n])],t.c);
  const sync=()=>{const tr=k.value==='tr';$('#tobox').hidden=!tr;$('#catbox').hidden=tr||k.value.startsWith('adj');$('#al').textContent=tr?'From account':'Account';
-  c.innerHTML=opts(S.cats.filter(x=>x.k===k.value&&!x.p).map(x=>[x.id,x.n]),main(t.c));subs()};
- k.onchange=sync;c.onchange=subs;sync();
+  c.innerHTML=opts([['',''],...S.cats.filter(x=>x.k===k.value&&!x.p).map(x=>[x.id,x.n])],main(t.c));subs()};
+ k.onchange=()=>{
+   f.elements.ac.value=k.value===t.k?t.ac||'':'';
+   f.elements.to.value=k.value===t.k?t.to||'':'';
+   sync();
+ };c.onchange=subs;sync();
  suggestNotes(f.elements.note);
 }
 function editAcc(id){
@@ -388,16 +407,29 @@ document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedT
  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
  const i=RANGES.findIndex(r=>r[0]===range)+(dx<0?1:-1);if(RANGES[i]){range=RANGES[i][0];pick='';render()}},{passive:true});
 const baseRenderer=render;
-</script><script src="stash.js"></script>
+</script><script src="stash.js?startup=2"></script>
 <script>
 // Load balances only after STASH installs its account inclusion rules.
+async function launch(){
 if(render===baseRenderer){
   $('#add').hidden=true;
   $('#nav').remove();
   $('#view').innerHTML='<p>STASH could not load. Check your connection and try again.</p><button id="retry">Retry</button>';
   $('#retry').onclick=()=>location.reload();
 }else{
-  start();
+  await start();
 }
 document.body.classList.remove('booting');
+}
+launch().finally(async()=>{
+  const intro=$('#intro');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const remaining=(reduced?350:1350)-(performance.now()-introStarted);
+  if(remaining>0)await new Promise(done=>setTimeout(done,remaining));
+  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+    try{
+      if(!reduced&&intro.animate)await intro.animate([{opacity:1},{opacity:0}],{duration:430,easing:'ease-in-out',fill:'forwards'}).finished;
+    }finally{intro.remove()}
+  }));
+});
 </script></body></html>

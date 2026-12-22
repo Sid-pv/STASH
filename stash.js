@@ -14,7 +14,7 @@ lineCard=function(){const {a,name}=chosen();const root=document.createElement('d
 hist=function(){const q=find.toLowerCase();const a=S.tx.filter(t=>[t.note,t.memo,catName(t.c),acc(t.ac)?.n,t.a].join(' ').toLowerCase().includes(q));return a.length?grouped(a):''};
 const moreParts=()=>{const root=document.createElement('div');root.innerHTML=views.More();return [...root.children]};
 const heading=(title,sub='')=>`<header class="page-head"><div class="eyebrow">STASH <span>BY SID</span></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</header>`;
-views.Home=function(){if(!day.startsWith(month))day=lastDay();return `<header class="brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>STASH</strong><small>BY SID</small></div></header><section class="hero"><div class="eyebrow">TOTAL BALANCE</div><div class="hero-value">${rs(balance(null))}</div></section>${lineCard()}<div class="actions"><button class="pri" data-new="in">＋ Add Income</button><button data-new="ex">− Add Expense</button></div><div class="section-title"><h2>Transactions</h2><span>${S.tx.length}</span></div><input id="find" placeholder="Search transactions" value="${esc(find)}"><div id="hist">${hist()}</div>`};
+views.Home=function(){if(!day.startsWith(month))day=lastDay();return `<header class="brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>STASH</strong><small>BY SID</small></div></header><section class="hero"><div class="eyebrow">TOTAL BALANCE</div><div class="hero-value">${rs(balance(null))}</div></section>${lineCard()}<div class="actions"><button class="pri" data-new="ex">− Add Expense</button><button data-new="in">＋ Add Income</button></div><div class="section-title"><h2>Transactions</h2><span>${S.tx.length}</span></div><input id="find" placeholder="Search transactions" value="${esc(find)}"><div id="hist">${hist()}</div>`};
 views.Statistics=function(){const prior=tab;tab='Stats';const breakdown=views.Stats();tab=prior;const budget=moreParts().find(e=>e.querySelector('h3')?.textContent==='Budgets');const m=inMonth(),total=sum(m,mode),used=new Set(m.filter(t=>t.k===mode).map(t=>t.d)).size;return `${heading('Statistics')}<section class="breakdown">${breakdown.replace('<div class="card mut">Nothing to show.</div>','')}</section><h2>Monthly movement</h2>${monthBar()}<div class="card">${chips('mode',mode,[['ex','Spent'],['in','Income']])}${graph()}<div class="mut">Total ${rs(total)} · Average ${rs(used?total/used:0)} per active day</div></div><h2>Calendar</h2>${views.Calendar()}${budget?budget.outerHTML.replace('<p class="mut">No budgets yet.</p>',''):''}`};
 views.Accounts=function(){const gs=[...new Set(S.accounts.map(a=>a.g||'Accounts'))];return `${heading('Accounts')}${gs.map(g=>`<div class="card"><h3>${esc(g)}</h3>${S.accounts.filter(a=>(a.g||'Accounts')===g).map(a=>`<div class="account"><button class="account-main" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b>${rs(balance(a.id))}</b></button><div class="include"><span>Include in total balance</span><button class="switch" role="switch" aria-label="Include ${esc(a.n)} in total balance" aria-checked="${a.includeTotal!==false}" data-inc="${esc(a.id)}"><i></i></button></div></div>`).join('')}</div>`).join('')}<div class="actions"><button data-acc="">＋ Account</button><button data-new="tr">Transfer</button></div>`};
 views.Profile=function(){const parts=moreParts().filter(e=>!e.matches('.row')&&!['Accounts','Budgets'].includes(e.querySelector('h3')?.textContent));return `${heading('Profile')}<div class="card"><h3>${esc(S.profile?.name||'Your profile')}</h3><button data-profile>Edit profile</button></div>${parts.map(e=>e.outerHTML).join('')}`};
@@ -52,7 +52,93 @@ const homeBase=views.Home;views.Home=function(){const r=document.createElement('
 const compactProfile=views.Profile;views.Profile=function(){const r=document.createElement('div');r.innerHTML=compactProfile();const old=r.querySelector('[data-profile]')?.closest('.card');if(old)old.outerHTML=`<div class="card profile-compact">${S.profile?.photo?`<img class="profile-avatar" src="${esc(S.profile.photo)}" alt="Profile photo">`:`<div class="profile-avatar profile-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></div>`}<strong>${esc(S.profile?.name||'Your profile')}</strong><button type="button" class="profile-pencil" data-edit-profile aria-label="Edit profile" title="Edit profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-.8L19 8.2a2.1 2.1 0 0 0-3-3L5 16.2 4 20z"/><path d="m14.5 6.7 3 3"/></svg></button></div>`;return r.innerHTML};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-edit-profile]'))return;e.preventDefault();e.stopImmediatePropagation();const f=form('Edit profile',field('Name',`<input name="n" value="${esc(S.profile?.name||'')}">`)+`<label class="photo-choice"><span>Choose photo</span><input type="file" data-pending accept="image/*"></label>`,v=>{S.profile={...S.profile,name:v.n.trim()};const p=f.querySelector('[data-pending]');if(p.files.length){p.dataset.photo='';p.dispatchEvent(new Event('change',{bubbles:true}))}});const p=f.querySelector('[data-pending]');p.onchange=()=>{p.previousElementSibling.textContent=p.files.length?'Photo selected':'Choose photo'}},true);
 st.textContent+='.month-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:12px 4px}.month-summary small,.month-summary b{display:block}.month-summary small{color:#999;font-size:11px}.month-summary b{font-size:13px;overflow-wrap:anywhere}.profile-compact{display:flex;align-items:center;gap:14px}.profile-avatar{width:56px;height:56px;flex-shrink:0;border-radius:50%;object-fit:cover;filter:none!important}.profile-placeholder{display:grid;place-items:center;background:#333;color:#aaa}.profile-placeholder svg{width:28px}.profile-compact strong{min-width:0;overflow-wrap:anywhere;flex:1}.profile-pencil{border:0;background:transparent;padding:8px;min-height:36px;width:36px;height:36px}.profile-pencil svg{width:18px;height:18px}.photo-choice{position:relative;display:inline-block;border:1px solid #555;border-radius:10px;padding:10px 14px;cursor:pointer}.photo-choice input{position:absolute;width:1px;height:1px;opacity:0}.photo-choice:focus-within{outline:2px solid #fff}';st.textContent+='#view:has(.profile-compact){filter:none}#view:has(.profile-compact)>:not(.profile-compact){filter:grayscale(1)}';render();
-const baseEditTx=editTx;editTx=function(id,kind){baseEditTx(id,kind);const f=document.querySelector('#dlg form');if(!f||!['ex','in'].includes(f.elements.k.value))return;const h=f.querySelector('h3'),type=f.elements.k.closest('label'),amount=f.elements.a.closest('label'),catbox=f.querySelector('#catbox'),account=f.elements.ac.closest('label'),to=f.querySelector('#tobox'),date=f.elements.d.closest('.row'),note=f.elements.note.closest('label'),memo=f.elements.memo.closest('label');const head=document.createElement('div');head.className='txn-head';h.before(head);head.append(h,type);f.elements.k.setAttribute('aria-label','Transaction type');const extra=document.createElement('details');extra.className='txn-extra';extra.innerHTML='<summary>More details</summary>';extra.append(memo);let anchor=head;[amount,catbox,account,to,date,note,extra].forEach(n=>{anchor.after(n);anchor=n});note.firstChild.nodeValue='Note (optional)';if(!id){f.elements.d.value=today();h.textContent=f.elements.k.value==='in'?'Add Income':'Add Expense'}f.elements.a.focus();
+const originalRow=txRow;
+txRow=function(t){
+ const node=document.createElement('div');
+ node.innerHTML=originalRow(t);
+ const title=node.querySelector('.item>div>div');
+ if(t.memo){
+   const detail=document.createElement('span');
+   detail.className='entry-memo';
+   detail.textContent='  '+t.memo;
+   title.append(detail);
+ }
+ if(t.t)title.nextElementSibling.prepend(t.t+' · ');
+ return node.innerHTML;
+};
+render();
+function entryControls(f,head,catbox,plus){
+ const {k,c,s}=f.elements;
+ const action=(name,fn)=>{
+   const b=document.createElement('button');
+   b.type='button';b.textContent=name;b.onclick=fn;return b;
+ };
+ const tabs=document.createElement('div');
+ tabs.className='entry-tabs';
+ head.after(tabs);
+ const close=action('×',()=>f.closest('dialog').close());
+ close.setAttribute('aria-label','Close transaction');head.append(close);
+ for(const [value,label] of [['in','Income'],['ex','Expense'],['tr','Transfer']]){
+   const b=action(label,()=>{if(k.value!==value){k.value=value;k.dispatchEvent(new Event('change'))}});
+   b.dataset.entry=value;tabs.append(b);
+ }
+ c.parentElement.hidden=s.parentElement.hidden=true;
+ const trigger=action('',openGrid);
+ trigger.className='entry-choice';trigger.setAttribute('aria-label','Category');
+ catbox.append(trigger);
+ function refresh(){
+   f.dataset.entry=k.value;
+   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.entry===k.value);
+   trigger.textContent=c.value?catName(s.value||c.value):'Choose category';
+ }
+ k.addEventListener('change',refresh);s.addEventListener("change",refresh);
+ refresh();
+ function openGrid(){
+   const panel=document.createElement('dialog');
+   panel.className='category-sheet';panel.setAttribute('aria-label','Choose category');
+   const bar=document.createElement('div'),grid=document.createElement('div');
+   bar.className='row';grid.className='entry-grid';
+   bar.innerHTML='<strong class="grow">Category</strong>';
+   const manage=()=>{panel.close();plus.click()};
+   const edit=action('✎',manage),dismiss=action('×',()=>panel.close());
+   edit.setAttribute('aria-label','Edit categories');dismiss.setAttribute('aria-label','Close categories');
+   bar.append(edit,dismiss);panel.append(bar,grid);
+   panel.onclose=()=>panel.remove();
+   document.body.append(panel);
+   const items=S.cats.filter(x=>x.k===k.value),roots=items.filter(x=>!x.p);
+   function choose(root,sub=''){
+     c.value=root;c.onchange();s.value=sub;refresh();panel.close();
+   }
+   function draw(expanded){
+     grid.replaceChildren();
+     for(let i=0;i<roots.length;i+=3){
+       const row=roots.slice(i,i+3);
+       for(const x of row){
+         const has=items.some(y=>y.p===x.id);
+         const b=action(x.n,()=>has?draw(expanded===x.id?null:x.id):choose(x.id));
+         if(has)b.setAttribute('aria-expanded',expanded===x.id);
+         if(c.value===x.id)b.className='chosen';
+         grid.append(b);
+       }
+       if(row.some(x=>x.id===expanded)){
+         const children=items.filter(y=>y.p===expanded);
+         if(children.length){
+           const sub=document.createElement('div');sub.className='entry-grid subgrid';
+           for(const y of children){
+             const b=action(y.n,()=>choose(expanded,y.id));
+             if(s.value===y.id)b.className='chosen';
+             sub.append(b);
+           }
+           sub.append(action('No subcategory',()=>choose(expanded)));grid.append(sub);
+         }
+       }
+     }
+     grid.append(action('+ Add',manage));
+   }
+   draw(c.value);panel.showModal();
+ }
+}
+const baseEditTx=editTx;editTx=function(id,kind){baseEditTx(id,kind);const f=document.querySelector('#dlg form');if(!f||!['ex','in','tr'].includes(f.elements.k.value))return;const h=f.querySelector('h3'),type=f.elements.k.closest('label'),amount=f.elements.a.closest('label'),catbox=f.querySelector('#catbox'),account=f.elements.ac.closest('label'),to=f.querySelector('#tobox'),date=f.elements.d.closest('.row'),note=f.elements.note.closest('label'),memo=f.elements.memo.closest('label');const head=document.createElement('div');head.className='txn-head';h.before(head);head.append(h,type);f.elements.k.setAttribute('aria-label','Transaction type');type.hidden=true;const area=document.createElement('textarea');area.name='memo';area.rows=2;area.value=f.elements.memo.value;f.elements.memo.replaceWith(area);let anchor=head;[date,amount,catbox,account,to,note,memo].forEach(n=>{anchor.after(n);anchor=n});if(!id){f.elements.d.value=today();h.textContent={in:'Income',ex:'Expense',tr:'Transfer'}[f.elements.k.value]}f.elements.a.focus();
 const {k,c,s}=f.elements;
 const plus=document.createElement('button');
 plus.type='button';
@@ -60,8 +146,9 @@ plus.className='manage-cats';
 plus.textContent='+';
 plus.setAttribute('aria-label','Manage categories');
 catbox.prepend(plus);
+entryControls(f,head,catbox,plus);
 if(!id) k.addEventListener('change',()=>{
-  h.textContent={in:'Add Income',ex:'Add Expense',tr:'Add Transfer'}[k.value];
+  h.textContent={in:'Income',ex:'Expense',tr:'Transfer'}[k.value];
 });
 plus.onclick=()=>{
   const panel=document.createElement('dialog');
@@ -105,6 +192,7 @@ plus.onclick=()=>{
     c.innerHTML=opts(S.cats.filter(x=>x.k===k.value&&!x.p).map(x=>[x.id,x.n]),root);
     c.onchange();
     s.value=cat(selected)?.p?selected:'';
+    s.dispatchEvent(new Event("change"));
     panel.close();
     save();
     render();
@@ -144,6 +232,38 @@ dialog input[name=a]{font-size:24px;font-weight:600}
 #catbox label:first-of-type{margin-right:52px}
 .manage-cats{position:absolute;right:0;top:20px;width:44px;height:44px;padding:0;font-size:23px;border-radius:12px}
 .txn-extra summary{color:var(--mut);font-size:13px;cursor:pointer}
+[data-tx] div{white-space:normal!important;overflow-wrap:anywhere;overflow:visible!important}
+[data-tx] .entry-memo{white-space:pre-wrap;color:#c1c1c5;font-size:.93em}
+[data-tx]>b{flex-shrink:0}
+#dlg:has(.entry-tabs){width:min(100%,520px);max-width:100%;max-height:100dvh;background:#24262b;padding:16px}
+form[data-entry]{--accent:#ff8078}
+form[data-entry=in]{--accent:#79baff}
+form[data-entry=tr]{--accent:white}
+.txn-head{justify-content:space-between}
+.txn-head button,.category-sheet .row button{font-size:23px;background:none;border:none}
+.entry-tabs,.entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.entry-tabs{margin:12px 0}
+.entry-tabs button{background:#202126;padding:6px;color:#ccc;border-radius:6px}
+.entry-tabs [aria-pressed=true]{border:1px solid var(--accent);color:var(--accent)}
+form[data-entry]>label,form[data-entry]>#catbox:not([hidden]),form[data-entry] #tobox label{display:flex;align-items:center;gap:6px;color:#ccc;font-size:14px;margin:0;min-height:54px}
+form[data-entry] :is(input,select,.entry-choice,textarea){background:transparent;color:white;border:none;border-radius:0;border-bottom:1px solid #555;padding:10px 4px;font-size:16px;min-width:0}
+form[data-entry] option{background:#222}
+form[data-entry]>label>:is(input,select,textarea),form[data-entry] #tobox select,.entry-choice{width:calc(100% - 90px);margin-left:auto;text-align:left}
+form[data-entry] textarea{font:inherit;font-size:16px;resize:vertical}
+#catbox .manage-cats{position:static;order:2;flex-shrink:0;padding:0;width:36px;background:none;border:none}
+#catbox .entry-choice{width:calc(100% - 132px);overflow-wrap:anywhere;font-size:16px}
+#catbox:before{content:'Category'}
+form[data-entry]>.row label{margin:0}
+form[data-entry] .pri{background:var(--accent);color:#101010;flex:2}
+.category-sheet{margin:auto auto 0;width:min(100%,520px);max-width:100%;padding:0;border-radius:14px 14px 0 0;background:#25272d;max-height:65dvh;padding-bottom:env(safe-area-inset-bottom)}
+.category-sheet .row{position:sticky;top:0;background:#42454d;padding:3px 14px}
+.entry-grid{gap:1px;background:#484b50}
+.entry-grid button{border:0;border-radius:0;background:#25272d;white-space:normal;overflow-wrap:anywhere;font-size:14px;min-height:52px;padding:7px 3px}
+.entry-grid [aria-expanded]:after{content:' ﹀';font-size:11px}
+.entry-grid [aria-expanded=true]:after{content:' ︿'}
+.entry-grid .chosen,.entry-grid [aria-expanded=true]{color:#fff;background:#555962;font-weight:bold}
+.subgrid{grid-column:1/-1}
+.subgrid button{background:#383b43}
 dialog [hidden]{display:none!important}
 `;
 })();

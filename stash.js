@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 document.title='STASH by SID';
-TABS.splice(0,TABS.length,'Home','Statistics','Accounts','Profile');
+TABS.splice(0,TABS.length,'Home','Statistics','Data','Accounts','Profile');
 RANGES.splice(3);
 const originalBalance=balance;
 balance=function(id,upto){if(id!=null)return originalBalance(id,upto);const excluded=S.accounts.filter(a=>a.includeTotal===false).reduce((n,a)=>n+originalBalance(a.id,upto),0);return Math.round((originalBalance(null,upto)-excluded)*100)/100};
@@ -15,10 +15,11 @@ hist=function(){const q=find.toLowerCase();const a=S.tx.filter(t=>[t.note,t.memo
 const moreParts=()=>{const root=document.createElement('div');root.innerHTML=views.More();return [...root.children]};
 const heading=(title,sub='')=>`<header class="page-head"><div class="eyebrow">STASH <span>BY SID</span></div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</header>`;
 views.Home=function(){if(!day.startsWith(month))day=lastDay();return `<header class="brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>STASH</strong><small>BY SID</small></div></header><section class="hero"><div class="eyebrow">TOTAL BALANCE</div><div class="hero-value">${rs(balance(null))}</div></section>${lineCard()}<div class="actions"><button class="pri" data-new="ex">− Add Expense</button><button data-new="in">＋ Add Income</button></div><div class="section-title"><h2>Transactions</h2><span>${S.tx.length}</span></div><input id="find" placeholder="Search transactions" value="${esc(find)}"><div id="hist">${hist()}</div>`};
-views.Statistics=function(){const prior=tab;tab='Stats';const breakdown=views.Stats();tab=prior;const budget=moreParts().find(e=>e.querySelector('h3')?.textContent==='Budgets');const m=inMonth(),total=sum(m,mode),used=new Set(m.filter(t=>t.k===mode).map(t=>t.d)).size;return `${heading('Statistics')}<section class="breakdown">${breakdown.replace('<div class="card mut">Nothing to show.</div>','')}</section><h2>Monthly movement</h2>${monthBar()}<div class="card">${chips('mode',mode,[['ex','Spent'],['in','Income']])}${graph()}<div class="mut">Total ${rs(total)} · Average ${rs(used?total/used:0)} per active day</div></div><h2>Calendar</h2>${views.Calendar()}${budget?budget.outerHTML.replace('<p class="mut">No budgets yet.</p>',''):''}`};
+views.Statistics=function(){const budget=moreParts().find(e=>e.querySelector('h3')?.textContent==='Budgets');const m=inMonth(),total=sum(m,mode),used=new Set(m.filter(t=>t.k===mode).map(t=>t.d)).size;return `${heading('Statistics')}<h2>Monthly movement</h2>${monthBar()}<div class="card">${chips('mode',mode,[['ex','Spent'],['in','Income']])}${graph()}<div class="mut">Total ${rs(total)} · Average ${rs(used?total/used:0)} per active day</div></div><h2>Calendar</h2>${views.Calendar()}${budget?budget.outerHTML.replace('<p class="mut">No budgets yet.</p>',''):''}`};
 views.Accounts=function(){const gs=[...new Set(S.accounts.map(a=>a.g||'Accounts'))];return `${heading('Accounts')}${gs.map(g=>`<div class="card"><h3>${esc(g)}</h3>${S.accounts.filter(a=>(a.g||'Accounts')===g).map(a=>`<div class="account"><button class="account-main" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b>${rs(balance(a.id))}</b></button><div class="include"><span>Include in total balance</span><button class="switch" role="switch" aria-label="Include ${esc(a.n)} in total balance" aria-checked="${a.includeTotal!==false}" data-inc="${esc(a.id)}"><i></i></button></div></div>`).join('')}</div>`).join('')}<div class="actions"><button data-acc="">＋ Account</button><button data-new="tr">Transfer</button></div>`};
 views.Profile=function(){const parts=moreParts().filter(e=>!e.matches('.row')&&!['Accounts','Budgets'].includes(e.querySelector('h3')?.textContent));return `${heading('Profile')}<div class="card"><h3>${esc(S.profile?.name||'Your profile')}</h3><button data-profile>Edit profile</button></div>${parts.map(e=>e.outerHTML).join('')}`};
 const icons=['<path d="M3 11 12 3l9 8v9h-6v-6H9v6H3z"/>','<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>','<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 15h2"/>','<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/>'];
+icons.splice(2,0,'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>');
 render=function(){const opened=[...document.querySelectorAll('details')].map(d=>d.open);$('#nav').innerHTML=TABS.map((t,i)=>`<button data-tab="${t}" class="${t===tab?'sel':''}" ${t===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg><span>${t}</span></button>`).join('');$('#add').hidden=true;if(!ready){$('#view').innerHTML=`<p class="mut">${esc(msg||'Loading…')}</p>`;return}$('#view').innerHTML=(msg?`<div class="card ex">${esc(msg)}</div>`:'')+views[tab]();document.querySelectorAll('details').forEach((d,i)=>d.open=!!opened[i])};
 document.addEventListener('click',e=>{
 const i=e.target.closest('[data-inc]');if(i){e.preventDefault();e.stopImmediatePropagation();const a=acc(i.dataset.inc);if(a){a.includeTotal=a.includeTotal===false;save();render()}return}
@@ -39,8 +40,41 @@ views.Accounts=function(){if(accountPage){const a=acc(accountPage),tx=S.tx.filte
 document.addEventListener('click',e=>{const b=e.target.closest('[data-detail],[data-account-back]');if(b){e.preventDefault();e.stopImmediatePropagation();accountPage=b.dataset.detail||null;render();window.scrollTo(0,0);return}if(e.target.closest('[data-tab]'))accountPage=null},true);
 const profileBase=views.Profile;views.Profile=function(){const r=document.createElement('div');r.innerHTML=profileBase();const add=r.querySelector('[data-cat=""]');if(add){r.querySelectorAll('details').forEach(d=>d.append(add.cloneNode(true)));add.parentElement.remove()}const a=moreParts().find(e=>e.querySelector('h3')?.textContent==='Accounts');if(a){a.querySelector('h3').textContent='Edit Accounts';const b=r.querySelector('#file')?.closest('.card');b?b.before(a):r.append(a)}const p=r.querySelector('.card');p.insertAdjacentHTML('afterbegin',`${S.profile?.photo?`<img src="${esc(S.profile.photo)}" alt="Profile photo" style="width:72px;height:72px;border-radius:50%;object-fit:cover">`:''}<label>Change profile photo <input type="file" data-photo accept="image/*"></label>`);return r.innerHTML};
 document.addEventListener('change',e=>{if(!e.target.matches('[data-photo]')||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]),i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,512/Math.max(i.width,i.height));c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);S.profile={...S.profile,photo:c.toDataURL('image/jpeg',.82)};save();render()};i.onerror=()=>URL.revokeObjectURL(u);i.src=u});
-function monthlyCategories(k){const p=period,s=skind,t=tab;period='m';skind=k;tab='Stats';const r=document.createElement('div');r.innerHTML=views.Stats();period=p;skind=s;tab=t;return [...r.querySelectorAll('details')].map(e=>e.outerHTML).join('')||'<div class="card mut">No transactions</div>'}
-const statsBase=views.Statistics;views.Statistics=function(){const r=document.createElement('div');r.innerHTML=statsBase();const h=[...r.querySelectorAll('h2')].find(e=>e.textContent==='Calendar'),c=r.querySelector('.cal'),hist=c.nextElementSibling;h.nextElementSibling.remove();while(h.nextElementSibling!==c)r.append(h.nextElementSibling);hist.insertAdjacentHTML('afterend',`<h2>Expense breakdown by category</h2>${monthlyCategories('ex')}<h2>Income breakdown by category</h2>${monthlyCategories('in')}<h2>More analytics</h2>`);r.append(r.querySelector('.breakdown'));return r.innerHTML};
+const statsBase=views.Statistics;
+views.Statistics=function(){
+ const r=document.createElement('div');r.innerHTML=statsBase();
+ const h=[...r.querySelectorAll('h2')].find(e=>e.textContent==='Calendar');
+ h.nextElementSibling.remove();
+ return r.innerHTML;
+};
+let historyKey=null,previousScroll=0,expandedKey=null;
+views.Data=function(){
+ if(historyKey!==null){
+   const list=S.tx.filter(t=>t.k===skind&&String(t.c)===historyKey);
+   return heading(esc(cat(historyKey)?.n||'Other'))+'<button data-data-back>‹ Data</button>'+
+     `<div class="card"><div class="mut">All time · ${list.length} transactions</div><div class="big">${rs(sum(list,skind))}</div></div>`+
+     (list.length?grouped(list):'<p>No transactions</p>');
+ }
+ const prior=tab;
+ try{tab='Stats';return heading('Data')+'<section class="breakdown">'+views.Stats()+'</section>'}
+ finally{tab=prior}
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-tab]'))historyKey=null;
+ const row=e.target.closest('[data-history-key]');
+ if(row){
+   previousScroll=scrollY;historyKey=row.dataset.historyKey;
+   expandedKey=row.closest('details').querySelector('[data-history-key]').dataset.historyKey;
+   render();scrollTo(0,0);
+ }else if(e.target.closest('[data-data-back]')){
+   historyKey=null;render();
+   for(const item of document.querySelectorAll('[data-history-key]')){
+     if(item.dataset.historyKey===expandedKey)item.closest('details').open=true;
+   }
+   scrollTo(0,previousScroll);
+ }
+});
+st.textContent+='.breakdown button.item{display:flex;width:100%;justify-content:space-between;text-align:left;background:none;border:0;border-bottom:1px solid #292929;border-radius:0;padding:12px 0}.breakdown button.item span:last-child:after{content:"  ›";color:#aaa}';
 const homeBase=views.Home;views.Home=function(){const r=document.createElement('div');r.innerHTML=homeBase();const a=r.querySelector('.actions'),m=inMonth(),i=sum(m,'in'),e=sum(m,'ex');if(a)a.insertAdjacentHTML('beforebegin',`<div class="card month-summary"><div><small>Income</small><b>${rs(i)}</b></div><div><small>Expense</small><b>${rs(e)}</b></div><div><small>Net</small><b>${rs(i-e)}</b></div></div>`);return r.innerHTML};
 const compactProfile=views.Profile;views.Profile=function(){const r=document.createElement('div');r.innerHTML=compactProfile();const old=r.querySelector('[data-profile]')?.closest('.card');if(old)old.outerHTML=`<div class="card profile-compact">${S.profile?.photo?`<img class="profile-avatar" src="${esc(S.profile.photo)}" alt="Profile photo">`:`<div class="profile-avatar profile-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></div>`}<strong>${esc(S.profile?.name||'Your profile')}</strong><button type="button" class="profile-pencil" data-edit-profile aria-label="Edit profile" title="Edit profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-.8L19 8.2a2.1 2.1 0 0 0-3-3L5 16.2 4 20z"/><path d="m14.5 6.7 3 3"/></svg></button></div>`;return r.innerHTML};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-edit-profile]'))return;e.preventDefault();e.stopImmediatePropagation();const f=form('Edit profile',field('Name',`<input name="n" value="${esc(S.profile?.name||'')}">`)+`<label class="photo-choice"><span>Choose photo</span><input type="file" data-pending accept="image/*"></label>`,v=>{S.profile={...S.profile,name:v.n.trim()};const p=f.querySelector('[data-pending]');if(p.files.length){p.dataset.photo='';p.dispatchEvent(new Event('change',{bubbles:true}))}});const p=f.querySelector('[data-pending]');p.onchange=()=>{p.previousElementSibling.textContent=p.files.length?'Photo selected':'Choose photo'}},true);

@@ -109,8 +109,8 @@ details[open] .pie-row:after{transform:rotate(180deg)}
 #dlg .share button{padding:6px 10px;font-size:12px;min-height:36px}
 #dlg .split .row{flex-wrap:wrap}
 #dlg .share .row label{min-width:120px}
-#dlg .split #lend{width:100%;border:1px solid #666}
-#dlg .split #lend[aria-pressed=true]{background:#fff;color:#111}
+#dlg .split :is(#lend,#borrow){width:100%;border:1px solid #666}
+#dlg .split :is(#lend,#borrow)[aria-pressed=true]{background:#fff;color:#111}
 .lent-window{max-height:530px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
 .lent-window .loan{position:relative;margin:0;padding:0;min-height:106px}
 .lent-window summary{height:105px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-right:98px;cursor:pointer}
@@ -531,7 +531,74 @@ const baseRenderer=render;
 <script>
 window.stashLoaded=render!==baseRenderer;
 const cents=v=>Math.round(Number(v)*100);
-const own=t=>t.payFor?0:(cents(t.a)-(t.shares||[]).reduce((v,s)=>v+s.amount-(s.loss||0),0))/100;
+function debt(t,skip){
+ const payments=S.tx.filter(x=>x.advanceId===t.id&&x!==skip);
+ const kept=payments.reduce((n,x)=>n+x.kept,0);
+ return {payments,kept,left:cents(t.a)-kept-payments.reduce((n,x)=>n+x.applied,0)}
+}
+function debtDetail(t){
+ if(t.lender){const {left,kept}=debt(t);return 'Borrowed from '+t.lender+' · '+(left?rs(left/100)+' due':'Closed')+(kept?' · '+rs(kept/100)+' income':'')}
+ if(t.advanceId)return (t.mode==='cash'?'Returned to ':'Purchased for ')+(S.tx.find(x=>x.id===t.advanceId)?.lender||'')+' · '+rs(t.applied/100)+' settled'+(t.kept?' · '+rs(t.kept/100)+' retained as income':'')+(own(t)?' · '+rs(own(t))+' expense':'');
+ return ''
+}
+function debtList(){
+ const items=S.tx.filter(t=>t.lender).map(t=>({t,...debt(t)})).sort((a,b)=>Number(!!b.left)-Number(!!a.left)||b.t.d.localeCompare(a.t.d));
+ if(!items.length)return '';
+ return `<h3>Borrowed money</h3><div class="card"><strong>To return · ${rs(items.reduce((n,x)=>n+x.left,0)/100)}</strong>${items.map(({t,left,payments})=>`<details class="loan"><summary>${esc(t.lender)} · ${left?rs(left/100)+' due':'Closed'}<br><small>${t.d} · ${rs(t.a)} · ${esc(t.note)}</small></summary>${left?'<button data-return-id="'+esc(t.id)+'">Repay or buy items</button>':''}${list([t,...payments])}</details>`).join('')}</div>`
+}
+document.addEventListener('click',e=>{
+ const id=e.target.closest('[data-return-id]')?.dataset.returnId;
+ if(!id)return;
+ editTx(undefined,'ex');$('#borrow').click();$('#advance').value=id;$('#advance').dispatchEvent(new Event('change',{bubbles:true}))
+});
+function borrowForm(f,old){
+ if(old?.shares||old?.payFor||old?.k.startsWith('adj'))return;
+ const el=f.elements,lend=$('#lend'),box=document.createElement('div'),linked=old?.lender||old?.advanceId;
+ const pending=S.tx.filter(t=>t.lender&&debt(t,old).left>0);
+ box.className='split';
+ box.innerHTML=`<button type="button" id="borrow"></button><div id="borrowFields">
+ <label>Borrowed from<input id="lender" maxlength="80" placeholder="Person’s name" value="${esc(old?.lender||'')}"></label>
+ <div id="repayFields"><label>Borrowed payment<select id="advance">${opts([['',pending.length?'Select a payment':'No outstanding borrowings'],...pending.map(t=>[t.id,t.lender+' · '+rs(debt(t,old).left/100)+' due · '+t.d+' '+t.note])],old?.advanceId)}</select></label>
+ <label>Settlement<select id="settle">${opts([['cash','Return money · full or partial'],['close','Buy items · keep change as income'],['partial','Buy items · leave balance open']],old?.mode)}</select></label></div>
+ <p class="mut" aria-live="polite"></p></div>`;
+ lend.parentNode.after(box);
+ let active=!!linked;
+ const btn=$('#borrow'),pick=$('#advance'),mode=$('#settle'),name=$('#lender');
+ function sync(){
+  const income=el.k.value==='in';
+  box.hidden=!['in','ex'].includes(el.k.value);
+  btn.textContent=(active?'✓ ':'＋ ')+(income?'Mark as Borrowed':'Settle borrowed money');
+  btn.setAttribute('aria-pressed',String(active));
+  $('#borrowFields').hidden=!active;
+  lend.parentNode.hidden=box.hidden||active;
+  if(!active)return;
+  $('#catbox').hidden=income||mode.value==='cash';
+  name.parentNode.hidden=!income;$('#repayFields').hidden=income;
+  const t=pending.find(x=>x.id===pick.value),diff=t?debt(t,old).left-cents(el.a.value):0;
+  box.querySelector('p').textContent=income?'Adds to your account and the amount you owe.':!t?'Choose the original payment.':diff<0?(mode.value==='cash'?'Amount exceeds the balance.':rs(-diff/100)+' personal expense'):diff===0?'Paid in full':mode.value==='close'?rs(diff/100)+' income on the original receipt date · closes this debt':rs(diff/100)+' still due';
+ }
+ btn.onclick=()=>{if(lend.getAttribute('aria-pressed')==='true')lend.click();active=!active;$('#catbox').hidden=false;sync()};
+ el.k.addEventListener('change',()=>{active=false;sync()});
+ box.onchange=sync;el.a.addEventListener('input',sync);sync();
+ const normal=f.readSplit;
+ f.readSplit=n=>{
+  if(old?.lender&&debt(old).payments.length&&(!active||n.k!=='in'||n.a!==old.a||n.d!==old.d||name.value.trim()!==old.lender))return 'Remove linked settlements first.';
+  if(old?.advanceId&&S.tx.some(x=>x.advanceId===old.advanceId&&x.seq>old.seq))return 'Edit the latest settlement first.';
+  if(!active)return normal(n);
+  if(n.k==='in'){
+   if(!name.value.trim())return 'Enter the person’s name.';
+   n.lender=name.value.trim();n.c=null;return
+  }
+  const t=pending.find(x=>x.id===pick.value);
+  if(!t||n.d<t.d)return 'Choose a borrowing on or before this date.';
+  const {left,payments}=debt(t,old),value=cents(n.a);
+  if(payments.some(x=>x.d>n.d))return 'Choose a date after the previous payment.';
+  if(mode.value==='cash'){if(value>left)return 'Return up to '+rs(left/100);n.c=null}
+  else if(!n.c)return 'Choose a purchase category.';
+  Object.assign(n,{advanceId:t.id,seq:payments.length+1,mode:mode.value,applied:Math.min(value,left),kept:mode.value==='close'?Math.max(0,left-value):0})
+ }
+}
+const own=t=>t.lender?debt(t).kept/100:t.advanceId?(cents(t.a)-t.applied)/100:t.payFor?0:(cents(t.a)-(t.shares||[]).reduce((v,s)=>v+s.amount-(s.loss||0),0))/100;
 // One cash receipt can settle several shares. Older receipts have only payFor.
 const partsOf=t=>t?.payFor?(t.allocations||[{id:t.payFor,value:cents(t.a)}]):[];
 const portionOf=(t,id)=>partsOf(t).find(x=>x.id===id)?.value||0;
@@ -553,6 +620,7 @@ const select=(label,name,values,value)=>field(label,`<select name="${name}">${op
 const cash='min="0.01" step="0.01" inputmode="decimal" required';
 let undoTx=null;
 function removeEntry(t){
+ if(t.lender&&debt(t).payments.length||t.advanceId&&S.tx.some(x=>x.advanceId===t.advanceId&&x.seq>t.seq))return 'Remove the latest settlement first.';
  if(t.shares?.some(s=>paid(s.id)))return 'Remove linked repayments first.';
  if(t.payFor&&loans().some(l=>portionOf(t,l.s.id)&&l.s.loss))return 'Reopen from the original bill in Home first.';
  S.tx=S.tx.filter(x=>x.id!==t.id);undoTx=t;
@@ -665,12 +733,12 @@ const editOriginal=editTx;
 editTx=function(id,k){
  editOriginal(id,k);
  const f=$('#dlg form');
- if(f?.querySelector('.entry-tabs'))splitForm(f,S.tx.find(t=>t.id===id));
+ if(f?.querySelector('.entry-tabs')){const old=S.tx.find(t=>t.id===id);splitForm(f,old);borrowForm(f,old)}
 };
 let person='',stateFilter='',filters={};
 const rowBefore=txRow;
 txRow=function(t){
- const detail=t.allocations?loans().filter(l=>portionOf(t,l.s.id)).map(l=>l.s.person+' · '+(l.t.note||catName(l.t.c))+' '+rs(portionOf(t,l.s.id)/100)).join(' / '):t.payFor||t.shares?loans().filter(l=>l.t.id===t.id||l.s.id===t.payFor).map(l=>l.s.loss&&t.payFor?`Received from ${l.s.person} · ${rs(l.s.loss/100)} marked as expense`:l.s.loss?`Lent → Expense · ${l.s.person} · ${rs(l.s.loss/100)} not returned${l.s.lossDate?' · '+l.s.lossDate:''}`:`${t.payFor?'Received from':'Lent to'} ${l.s.person} · ${l.status} · ${rs(l.left/100)} left`).join(' / '):'';
+ const detail=t.lender||t.advanceId?debtDetail(t):t.allocations?loans().filter(l=>portionOf(t,l.s.id)).map(l=>l.s.person+' · '+(l.t.note||catName(l.t.c))+' '+rs(portionOf(t,l.s.id)/100)).join(' / '):t.payFor||t.shares?loans().filter(l=>l.t.id===t.id||l.s.id===t.payFor).map(l=>l.s.loss&&t.payFor?`Received from ${l.s.person} · ${rs(l.s.loss/100)} marked as expense`:l.s.loss?`Lent → Expense · ${l.s.person} · ${rs(l.s.loss/100)} not returned${l.s.lossDate?' · '+l.s.lossDate:''}`:`${t.payFor?'Received from':'Lent to'} ${l.s.person} · ${l.status} · ${rs(l.left/100)} left`).join(' / '):'';
  const html=rowBefore(detail?{...t,memo:[t.memo,detail].filter(Boolean).join(' · ')}:t);
  return html+(t.shares||[]).filter(s=>s.loss).map(s=>`<button data-loss="${esc(s.id)}">Reopen · ${esc(s.person)}</button>`).join('')
 };
@@ -726,7 +794,7 @@ views.Statistics=()=>{
  root.querySelector('[data-bud]')?.closest('.card')?.remove();
  return root.innerHTML+`<h2>Recurring transactions</h2><div class="card">${(S.rules||[]).map(r=>`<button class="rule" data-rule="${esc(r.id)}">${esc(r.note||catName(r.c))} · ${rs(r.a)}<br><small>${r.freq} · ${!cat(r.c)||!acc(r.ac)?'Choose account or category':r.end&&r.next>r.end?'Ended':esc(r.next)}</small></button>`).join('')}<button data-rule="">＋ New schedule</button></div>`
 };
-views.Accounts=()=>{const h=accountsPage();return h.includes('data-account-back')?h:h+ledger()};
+views.Accounts=()=>{const h=accountsPage();return h.includes('data-account-back')?h:h+debtList()+ledger()};
 function insight(key){
  const rows=S.tx.filter(t=>t.d.startsWith(key)),income=sum(rows,'in'),expense=sum(rows,'ex');
  const prior=key.length===4?String(+key-1):iso(new Date(+key.slice(0,4),+key.slice(-2)-2,1)).slice(0,7);
@@ -790,7 +858,8 @@ document.addEventListener('click',e=>{
    form(l.s.loss?'Reopen payment':'Mark as Expense',`<p>${esc(l.s.person)} · ${rs((l.s.loss||l.left)/100)}</p><p>${esc(l.t.note||catName(l.t.c))} · ${esc(l.t.d)}</p><p>${l.s.loss?"Restore this amount to pending payments.":"Only the unpaid amount becomes an expense in the original category."} Your account balance stays the same.</p>`,()=>{l.s.loss=l.s.loss?0:l.left;l.s.lossDate=l.s.loss?today():null})
  }
  if('undo'in d&&undoTx){
- const invalid=partsOf(undoTx).some(x=>{const l=loans().find(l=>l.s.id===x.id);return !l||l.left<x.value||l.t.d>undoTx.d});
+ const parent=S.tx.find(t=>t.id===undoTx.advanceId);
+ const invalid=undoTx.advanceId&&(!parent?.lender||parent.d>undoTx.d||debt(parent).payments.length+1!==undoTx.seq||debt(parent).left<undoTx.applied+undoTx.kept||undoTx.mode==='close'&&debt(parent).left!==undoTx.applied+undoTx.kept)||partsOf(undoTx).some(x=>{const l=loans().find(l=>l.s.id===x.id);return !l||l.left<x.value||l.t.d>undoTx.d});
  if(!acc(undoTx.ac)||undoTx.to&&!acc(undoTx.to)||invalid||S.tx.some(t=>t.id===undoTx.id))return alert('Cannot undo after related records changed.');
  S.tx.push(undoTx);undoTx=null;save();render()}
 });

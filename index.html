@@ -131,6 +131,57 @@ details[open] .pie-row:after{transform:rotate(180deg)}
 @media(max-width:359px){.card.row:has(>.grow>.mut){flex-direction:column;align-items:stretch}.card.row>.grow:has(>.mut){display:flex;justify-content:space-between}.cal .d{font-size:10px}}
 #pickLoan p{white-space:pre-line;line-height:1.65}#paper{display:none}
 @media print{body:has(#paper)>:not(#paper){display:none!important}#paper{display:block}body:has(#paper),#paper *{color:black!important;background:white!important;color-scheme:light}#paper p{break-inside:avoid}}
+</style><style>
+#view,.card,dialog{font-variant-numeric:tabular-nums}
+#view h2{letter-spacing:-.035em;margin-top:24px}
+#view .card{background:linear-gradient(145deg,#171717 0%,#0c0c0c 68%);border-color:#2c2c2c;box-shadow:inset 0 1px #ffffff08}
+#view .record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:15px 0;line-height:1.35;align-items:baseline}
+.record strong,.record>b{font-size:15px;letter-spacing:-.015em;font-weight:600}
+.record>b{white-space:nowrap}.record .entry-memo{display:block;font-size:13px;color:#ccc;margin-top:3px;white-space:pre-wrap}
+.record .context,.record .stamp,.record .personal{grid-column:1/-1;font-size:13px;color:#ccc;overflow-wrap:anywhere}
+.record .stamp,.record .personal{font-size:12px;color:#aaa}.record .personal{padding-top:2px;color:#999}
+#view .kicker,.figure span,.pickers label,.pair .metric span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#aaa;font-weight:600}
+#view .kicker{margin:21px 0 7px}
+#view .figure{display:block;font-weight:600;font-size:clamp(24px,6vw,31px);letter-spacing:-.04em;margin:16px 0;overflow-wrap:anywhere}
+.figure span{display:block;margin-bottom:5px}.debts .figure{margin-top:0!important}
+.report h3,.metric,.debts summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.report em,.debts em,.tag{display:inline-block;border:1px solid #393939;border-radius:30px;font:500 12px system-ui;letter-spacing:0;color:#ddd;background:#222;padding:4px 10px}
+.ledger .figure.filtered{font-size:20px}.ledger .figure.filtered span{display:inline;text-transform:none;font-size:14px;letter-spacing:0}.figure em{vertical-align:middle;margin-left:10px}
+.metric{padding:14px 0;border-top:1px solid #ffffff14;font-size:14px;color:#bbb;overflow-wrap:anywhere}
+.metric b{color:white;text-align:right;font-weight:550}
+.pair,.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pair{margin-bottom:12px}.pair .metric{background:#ffffff08;display:grid;padding:12px;border:1px solid #ffffff10;border-radius:15px}
+.pair b{text-align:left;font-size:18px}.report progress{width:100%;height:6px;margin:0 0 16px;accent-color:white}
+.report button,.card button:is([data-acc],[data-cat],[data-return-id],[data-receive]){width:100%;margin-top:12px;background:linear-gradient(#242424,#181818);border-color:#383838;font-weight:550}
+.report button span{float:right}.pickers select{margin-top:7px;letter-spacing:0;text-transform:none;font-size:14px;width:100%;background:#090909}
+.debts summary{flex-wrap:wrap;cursor:pointer}.debts small:not(.personal){width:100%;font-size:13px}
+.lent-window .loan summary .tag{align-self:flex-start;font-size:11px;padding:2px 8px}
+#view .loan{border-color:#303030}
+#view .item:is([data-acc],[data-cat]){align-items:center;min-height:48px;gap:10px;font-weight:550;overflow-wrap:anywhere}
+.item:is([data-acc],[data-cat]) span:first-child{flex:1}
+.item:is([data-acc],[data-cat]):after{content:'›';font-size:20px;color:#888}
+#view .item[data-child]{margin-left:9px;border-left:1px solid #383838;padding-left:18px;border-bottom:none;min-height:42px}
+.item[data-child] span{color:#ccc;font-weight:400;font-size:14px}
+#view details.card:not(.breakdown)>summary:not(:has(.row)):not(:has(.pct)){cursor:pointer}
+#view details.card:has([data-cat],#filterForm)>summary{display:flex;justify-content:space-between;font-weight:600;align-items:center}
+#view details.card:has([data-cat],#filterForm)>summary:after{content:'＋';color:#bbb}
+#view details.card[open]:has([data-cat],#filterForm)>summary:after{content:'−'}
+#dlg,#dlg:has(.entry-tabs),dialog.category-sheet{background:linear-gradient(155deg,#1b1b1b,#0c0c0c 70%);border:1px solid #393939;border-radius:24px;box-shadow:0 24px 80px #000b}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+#dlg h3{font-size:19px;letter-spacing:-.025em}
+#dlg label{color:#bbb}#dlg label :is(input,select,textarea,.entry-choice),#dlg .split select{background:#0b0b0b;border:1px solid #323232;border-radius:12px;padding:11px 9px;min-height:44px}
+#dlg form[data-entry]{--accent:#fff}
+#dlg .entry-tabs{background:#080808;border-radius:16px;padding:4px}
+#dlg .entry-tabs button{background:transparent;border:0;border-radius:12px;min-height:40px;font-size:14px}
+#dlg .entry-tabs [aria-pressed=true],#dlg .pri{background:linear-gradient(#fff,#ddd);color:#111;font-weight:600}
+#dlg:has(.entry-tabs) form>.row:last-child{background:#101010}
+#dlg .split :is(#lend,#borrow):not([aria-pressed=true]){border-color:#393939;background:#1a1a1a}
+dialog.category-sheet .row{background:#1c1c1c;z-index:1}
+dialog.category-sheet .entry-grid{background:transparent;gap:6px;padding:10px}
+dialog.category-sheet .entry-grid button{background:#191919;border:1px solid #333;border-radius:13px;font-size:13px}
+dialog.category-sheet .entry-grid button[aria-expanded=true]{background:#eee;color:#111}
+button:active,.record:active{opacity:.75}
+@media(max-width:360px){.pickers{grid-template-columns:1fr}.pair .metric{padding:8px}.record strong,.record>b{font-size:14px}}
 </style></head><body class="booting">
 <div id="intro" class="splash"><div>
 <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -348,8 +399,8 @@ Stats(){
 },
 More(){
  const groups=[...new Set(S.accounts.map(a=>a.g))];
- const accounts=groups.map(g=>`<div class="mut" style="margin-top:8px">${esc(g)}</div>`+S.accounts.filter(a=>a.g===g).map(a=>`<div class="item" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b>${rs(balance(a.id))}</b></div>`).join('')).join('');
- const cats=k=>S.cats.filter(c=>c.k===k&&!c.p).map(c=>`<div class="item" data-cat="${esc(c.id)}"><span>${esc(c.n)}</span><span class="mut">${S.cats.filter(s=>s.p===c.id).length||''}</span></div>${S.cats.filter(s=>s.p===c.id).map(s=>`<div class="item" data-cat="${esc(s.id)}" style="padding-left:18px"><span class="mut">↳ ${esc(s.n)}</span></div>`).join('')}`).join('');
+ const accounts=groups.map(g=>`<div class="kicker">${esc(g)}</div>`+S.accounts.filter(a=>a.g===g).map(a=>`<div class="item" data-acc="${esc(a.id)}"><span>${esc(a.n)}</span><b>${rs(balance(a.id))}</b></div>`).join('')).join('');
+ const cats=k=>S.cats.filter(c=>c.k===k&&!c.p).map(c=>`<div class="item" data-cat="${esc(c.id)}"><span>${esc(c.n)}</span><span class="mut">${S.cats.filter(s=>s.p===c.id).length||''}</span></div>${S.cats.filter(s=>s.p===c.id).map(s=>`<div class="item" data-cat="${esc(s.id)}" data-child><span class="mut">${esc(s.n)}</span></div>`).join('')}`).join('');
  const spent=id=>inMonth().filter(t=>t.k==='ex'&&(id==='all'||main(t.c)===id)).reduce((s,t)=>s+t.a,0);
  const budgets=Object.entries(S.budgets).map(([id,v])=>`<div class="item" data-bud="${esc(id)}" style="display:block"><div class="row"><span class="grow">${esc(id==='all'?'Whole month':catName(id))}</span><span class="${spent(id)>v?'ex':''}">${rs(spent(id))} / ${rs(v)}</span></div><progress max="${v}" value="${Math.min(v,spent(id))}"></progress></div>`).join('');
  return `${monthBar()}<div class="card"><h3>Budgets</h3>${budgets||'<p class="mut">No budgets yet.</p>'}<button data-bud="">+ Budget</button></div>
@@ -538,13 +589,13 @@ function debt(t,skip){
 }
 function debtDetail(t){
  if(t.lender){const {left,kept}=debt(t);return 'Borrowed from '+t.lender+' · '+(left?rs(left/100)+' due':'Closed')+(kept?' · '+rs(kept/100)+' income':'')}
- if(t.advanceId)return (t.mode==='cash'?'Returned to ':'Purchased for ')+(S.tx.find(x=>x.id===t.advanceId)?.lender||'')+' · '+rs(t.applied/100)+' settled'+(t.kept?' · '+rs(t.kept/100)+' retained as income':'')+(own(t)?' · '+rs(own(t))+' expense':'');
+ if(t.advanceId)return (t.mode==='cash'?'Returned to ':'Purchased for ')+(S.tx.find(x=>x.id===t.advanceId)?.lender||'')+' · '+rs(t.applied/100)+' settled'+(t.kept?' · '+rs(t.kept/100)+' retained as income':'');
  return ''
 }
 function debtList(){
  const items=S.tx.filter(t=>t.lender).map(t=>({t,...debt(t)})).sort((a,b)=>Number(!!b.left)-Number(!!a.left)||b.t.d.localeCompare(a.t.d));
  if(!items.length)return '';
- return `<h3>Borrowed money</h3><div class="card"><strong>To return · ${rs(items.reduce((n,x)=>n+x.left,0)/100)}</strong>${items.map(({t,left,payments})=>`<details class="loan"><summary>${esc(t.lender)} · ${left?rs(left/100)+' due':'Closed'}<br><small>${t.d} · ${rs(t.a)} · ${esc(t.note)}</small></summary>${left?'<button data-return-id="'+esc(t.id)+'">Repay or buy items</button>':''}${list([t,...payments])}</details>`).join('')}</div>`
+ return `<h2>Borrowed money</h2><div class="card debts"><strong class="figure"><span>To return</span>${rs(items.reduce((n,x)=>n+x.left,0)/100)}</strong>${items.map(({t,left,payments})=>`<details class="loan"><summary><b>${esc(t.lender)}</b><em>${left?rs(left/100)+' due':'Closed'}</em><small>${esc(t.d)} · ${rs(t.a)}${t.note?" · "+esc(t.note):""}</small></summary>${left?'<button data-return-id="'+esc(t.id)+'">Repay or buy items</button>':''}${list([t,...payments])}</details>`).join('')}</div>`
 }
 document.addEventListener('click',e=>{
  const id=e.target.closest('[data-return-id]')?.dataset.returnId;
@@ -736,10 +787,16 @@ editTx=function(id,k){
  if(f?.querySelector('.entry-tabs')){const old=S.tx.find(t=>t.id===id);splitForm(f,old);borrowForm(f,old)}
 };
 let person='',stateFilter='',filters={};
-const rowBefore=txRow;
+function periodLabel(key){return key.length===4?key:new Date(key+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}
+function metric(name,value){return `<div class="metric"><span>${esc(name)}</span><b>${esc(String(value))}</b></div>`}
 txRow=function(t){
  const detail=t.lender||t.advanceId?debtDetail(t):t.allocations?loans().filter(l=>portionOf(t,l.s.id)).map(l=>l.s.person+' · '+(l.t.note||catName(l.t.c))+' '+rs(portionOf(t,l.s.id)/100)).join(' / '):t.payFor||t.shares?loans().filter(l=>l.t.id===t.id||l.s.id===t.payFor).map(l=>l.s.loss&&t.payFor?`Received from ${l.s.person} · ${rs(l.s.loss/100)} marked as expense`:l.s.loss?`Lent → Expense · ${l.s.person} · ${rs(l.s.loss/100)} not returned${l.s.lossDate?' · '+l.s.lossDate:''}`:`${t.payFor?'Received from':'Lent to'} ${l.s.person} · ${l.status} · ${rs(l.left/100)} left`).join(' / '):'';
- const html=rowBefore(detail?{...t,memo:[t.memo,detail].filter(Boolean).join(' · ')}:t);
+ const extra=t.advanceId&&own(t)>0?rs(own(t))+' expense':'';
+ const info=detail;
+ const title=t.note||(t.lender?'Borrowed money':t.advanceId&&t.mode==='cash'?'Repayment':t.payFor?'Money received':t.k==='tr'?'Transfer':t.k.startsWith('adj')?'Balance adjustment':catName(t.c));
+ const meta=[t.t,t.c&&title!==catName(t.c)?catName(t.c):'',(acc(t.ac)?.n||'?')+(t.k==='tr'?' → '+(acc(t.to)?.n||'?'):'')].filter(Boolean);
+ const sign=t.k==='tr'?'':t.k.endsWith('in')?'+':'−';
+ const html=`<div class="item record" data-tx="${esc(t.id)}"><div><strong>${esc(title)}</strong>${t.memo?'<span class="entry-memo">'+esc(t.memo)+'</span>':''}</div><b class="${sign==='+'?'in':sign?'ex':''}">${sign}${rs(t.a)}</b>${info?'<div class="context">'+esc(info)+'</div>':''}<div class="stamp">${meta.map(esc).join(' · ')}</div>${extra?'<small class="personal">Personal expense · '+rs(own(t))+'</small>':''}</div>`;
  return html+(t.shares||[]).filter(s=>s.loss).map(s=>`<button data-loss="${esc(s.id)}">Reopen · ${esc(s.person)}</button>`).join('')
 };
 function ledger(){
@@ -749,14 +806,14 @@ function ledger(){
  if(!people.includes(person))person='';
  const selected=all.filter(l=>!person||person===l.s.person);
  const rows=selected.filter(l=>!stateFilter||l.status===stateFilter);
- return `<h2>Lent money</h2><div class="card">${select('Person','who',[['','Everyone'],...people.map(n=>[n,n])],person)}
+ return `<h2>Lent money</h2><div class="card ledger"><div class="pickers">${select('Person','who',[['','Everyone'],...people.map(n=>[n,n])],person)}
  ${select('Status','status',[['','All'],...['Pending','Partially received','Settled','Marked as expense'].map(n=>[n,n])],stateFilter)}
- <h3>${stateFilter==='Marked as expense'?'Marked as expense':stateFilter==='Settled'?'Received':'To receive'} · ${rs(rows.reduce((v,l)=>v+(stateFilter==='Marked as expense'?l.s.loss:stateFilter==='Settled'?l.received:l.left),0)/100)}</h3>
+ </div><h3 class="figure ${stateFilter?'filtered':''}"><span>${stateFilter==='Marked as expense'?'Marked as expense':stateFilter==='Settled'?'Received':'To receive'}</span>${stateFilter?' · ':''}${rs(rows.reduce((v,l)=>v+(stateFilter==='Marked as expense'?l.s.loss:stateFilter==='Settled'?l.received:l.left),0)/100)}</h3>
  ${!stateFilter&&selected.some(l=>l.s.loss)?`<p>Marked as expense · ${rs(selected.reduce((n,l)=>n+(l.s.loss||0),0)/100)}</p>`:''}
- <h3>Lent Transaction History</h3>
+ <h3 class="kicker">Lent transaction history</h3>
  <div class="lent-window" role="region" aria-label="Lent transaction history" tabindex="0">
  ${rows.map(({s,t,left,status,received})=>`<div class="loan">
- <details><summary><b>› ${esc(s.person)} · ${rs((s.loss||left||s.amount)/100)}</b><small>${esc(t.note||catName(t.c))} · ${esc(t.d)}</small><small>${status} ${left&&s.due?(s.due<today()?' · Overdue ':' · Due ')+esc(s.due):''}</small></summary>
+ <details><summary><b>› ${esc(s.person)} · ${rs((s.loss||left||s.amount)/100)}</b><small>${esc(t.note||catName(t.c))} · ${esc(t.d)}</small><small class="tag">${status} ${left&&s.due?(s.due<today()?' · Overdue ':' · Due ')+esc(s.due):''}</small></summary>
  <p>${esc(catName(t.c))} · Lent ${rs(s.amount/100)} · Received ${rs(received/100)}</p>${s.loss?`<p>Lent → Expense · ${rs(s.loss/100)}${s.lossDate?` · ${esc(s.lossDate)}`:''}</p>`:''}
  ${left?`<button data-receive="${esc(s.id)}">Record repayment</button>`:''}
  ${list([t,...S.tx.filter(x=>portionOf(x,s.id)).map(x=>x.allocations?{...x,a:portionOf(x,s.id)/100,allocations:null,payFor:s.id,memo:"Part of "+rs(x.a)+" repayment"}:x)])}</details>
@@ -805,10 +862,10 @@ function insight(key){
  const cats=new Map();
  for(const t of rows)if(t.k==='ex'&&own(t)>0)cats.set(main(t.c),(cats.get(main(t.c))||0)+own(t));
  const top=[...cats].sort((a,b)=>b[1]-a[1])[0];
- return `<div class="card"><h3>Insights · ${key}</h3><p>Net savings ${rs(income-expense)}${income?' · '+((income-expense)*100/income).toFixed(1)+'%':''}</p><p>Daily average · ${rs(elapsed?expense/elapsed:0)} · ${elapsed-active} no-spend days</p><p>Spending ${delta?rs(Math.abs(delta))+(delta>0?' higher':' lower'):'unchanged'} vs ${prior}</p>${top?`<p>Top expense · ${esc(catName(top[0]))} · ${rs(top[1])}</p>`:''}</div>`
+ return `<div class="card report"><h3>Insights <em>${periodLabel(key)}</em></h3><div class="figure"><span>Net savings</span>${rs(income-expense)}${income?'<em>'+((income-expense)*100/income).toFixed(1)+'%</em>':''}</div><div class="pair">${metric('Daily average',rs(elapsed?expense/elapsed:0))}${metric('No-spend days',elapsed-active)}</div>${metric('Spending vs '+periodLabel(prior),delta?rs(Math.abs(delta))+(delta>0?' higher':' lower'):'Unchanged')}${top?metric('Top expense · '+catName(top[0]),rs(top[1])):''}</div>`
 }
 views.Data=()=>{const h=dataPage();const all=loans(),lent=all.reduce((n,l)=>n+l.s.amount,0),received=all.reduce((n,l)=>n+l.received,0),due=all.reduce((n,l)=>n+l.left,0);
- return h.includes('data-data-back')?h:h+insight(period==='m'?month:month.slice(0,4))+(lent?`<div class="card"><h3>Lending · All time</h3><p>${rs(received/100)} recovered of ${rs(lent/100)}</p><progress value="${received}" max="${lent}"></progress><p>Marked as expense · ${rs((lent-received-due)/100)}</p><p>To receive · ${rs(due/100)}</p><button data-tab="Accounts">View payments</button></div>`:'')};
+ return h.includes('data-data-back')?h:h+insight(period==='m'?month:month.slice(0,4))+(lent?`<div class="card report"><h3>Lending <em>All time</em></h3><div class="figure"><span>To receive</span>${rs(due/100)}</div>${metric('Recovered',rs(received/100)+' of '+rs(lent/100))}<progress value="${received}" max="${lent}"></progress>${metric('Marked as expense',rs((lent-received-due)/100))}<button data-tab="Accounts">View payments <span>→</span></button></div>`:'')};
 hist=function(){
  const v=filters,q=find.toLowerCase();
  return grouped(S.tx.filter(t=>(!v.from||t.d>=v.from)&&(!v.until||t.d<=v.until)&&(!v.low||t.a>=+v.low)&&(!v.high||t.a<=+v.high)&&(!v.account||[t.ac,t.to].includes(v.account))&&(!v.category||[t.c,main(t.c)].includes(v.category))&&(!v.type||v.type===t.k)&&[t.note,t.memo,catName(t.c),acc(t.ac)?.n,t.a,t.payFor?loans().find(l=>l.s.id===t.payFor)?.s.person:'',...(t.shares||[]).map(s=>s.person)].join(' ').toLowerCase().includes(q)))

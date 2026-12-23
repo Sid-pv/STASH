@@ -96,6 +96,14 @@ If Robin returns ₹200 of ₹300, Mark as Expense moves only ₹100 to the orig
 
 [<img src="stash-23.png" width="320" alt="Repayment and write-off example">](stash-23.png) [<img src="stash-24.png" width="320" alt="Repayment and write-off details">](stash-24.png)
 
+## Borrowed money
+
+In Income, choose Mark as Borrowed. Enter the lender and receiving account. The ₹500 increases cash and the amount owed.
+
+In Accounts, open Borrowed money and choose Repay or buy items. A ₹610 dinner clears ₹500 of debt and records ₹110 as personal spending. For smaller purchases, leave the balance open or close it and keep the difference as income. Cash repayments can be partial or full.
+
+[<img src="stash-25.png" width="320" alt="Record borrowed money">](stash-25.png) [<img src="stash-26.png" width="320" alt="Review a settlement">](stash-26.png)
+
 ## Profile and backup
 
 Edit your display name, picture, accounts and category lists. Data lives in this browser or installed app. No sign-up or automatic cloud sync is required.
